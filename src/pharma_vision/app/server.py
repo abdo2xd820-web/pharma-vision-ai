@@ -1057,6 +1057,10 @@ def make_handler(app: App):
             path, query = parsed.path, parse_qs(parsed.query)
             if path == "/":
                 return self._send(200, (WEB / "report.html").read_bytes(), "text/html; charset=utf-8")
+            if path in ("/manifest.json", "/icon.svg"):
+                f = WEB / path[1:]
+                ct = "application/json" if path.endswith(".json") else "image/svg+xml"
+                return self._send(200, f.read_bytes(), ct)
             if path in ("/app.js", "/styles.css"):
                 f = WEB / path[1:]
                 ct = "text/javascript" if path.endswith(".js") else "text/css"
