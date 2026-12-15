@@ -156,18 +156,27 @@ class App:
         if user["role"] != "admin":
             return 403, {"error": "admin only"}
         with self.db() as conn:
-            def rows(sql, *a):
-                return [dict(r) for r in conn.execute(sql, a).fetchall()]
+            def rows(sql):
+                try:
+                    return [dict(r) for r in conn.execute(sql).fetchall()]
+                except Exception:
+                    return []
+            def count(table, where=""):
+                try:
+                    return conn.execute(
+                        f"SELECT COUNT(*) FROM {table} {where}").fetchone()[0]
+                except Exception:
+                    return 0
             return 200, {
                 "users": rows("SELECT email,role,display_name,is_active FROM users ORDER BY rowid"),
                 "support": rows("SELECT ticket_id,subject,message,status,created_at FROM support_tickets ORDER BY rowid DESC LIMIT 50"),
                 "learned": rows("SELECT ink,drug,confirmations,last_seen FROM learned_aliases ORDER BY confirmations DESC LIMIT 100"),
                 "readings": rows("SELECT raw_lines,created_at FROM reading_log ORDER BY rowid DESC LIMIT 30"),
                 "counts": {
-                    "users": conn.execute("SELECT COUNT(*) FROM users").fetchone()[0],
-                    "support_open": conn.execute("SELECT COUNT(*) FROM support_tickets WHERE status='open'").fetchone()[0],
-                    "learned": conn.execute("SELECT COUNT(*) FROM learned_aliases").fetchone()[0],
-                    "readings": conn.execute("SELECT COUNT(*) FROM reading_log").fetchone()[0],
+                    "users": count("users"),
+                    "support_open": count("support_tickets", "WHERE status='open'"),
+                    "learned": count("learned_aliases"),
+                    "readings": count("reading_log"),
                 }}
 
     def support_ticket(self, user, payload: dict) -> tuple[int, dict]:
