@@ -1,44 +1,82 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PHARMA VISION AI — تقرير الصيدلي</title>
-<style>body{font-family:system-ui;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
-.card{background:#1e293b;border-radius:14px;padding:16px;margin:12px 0}
-.amb{border:2px solid #f59e0b}.ok{border:2px solid #22c55e}
-button,input{font-size:16px;padding:10px;border-radius:10px}
-a{color:#38bdf8}.score{color:#94a3b8}</style></head><body>
-<h1>💊 PHARMA VISION AI</h1>
-<p>ارفع صورة روشتة (من غير اسم المريض) — التقرير للصيدلي، مفيش تأكيد تلقائي.</p>
-<div class="card"><b>تسجيل / دخول</b><br>
-<input id="email" placeholder="الإيميل" type="email">
-<input id="pass" placeholder="كلمة السر (10+)" type="password">
-<button id="reg">سجل</button><button id="login">ادخل</button>
-<div id="auth"></div></div>
-<input type="file" id="f" accept="image/*"><button id="go">اقرأ الروشتة</button>
+<title>PHARMA VISION AI</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;background:linear-gradient(160deg,#0b1220,#0f2a2e);color:#e8f0f2;margin:0;min-height:100vh}
+.wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+.logo{font-size:34px;font-weight:800;letter-spacing:.5px}
+.logo span{color:#2dd4bf}.sub{color:#9fb3b8;margin:6px 0 22px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:20px;margin:14px 0;backdrop-filter:blur(6px)}
+.card h3{margin:0 0 14px;font-size:17px}
+input{width:100%;padding:13px 14px;margin:6px 0;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#fff;font-size:16px}
+button{padding:13px 22px;border:0;border-radius:12px;background:#2dd4bf;color:#04211c;font-weight:700;font-size:16px;cursor:pointer;margin:6px 4px 0 0}
+button.ghost{background:transparent;color:#2dd4bf;border:1px solid #2dd4bf}
+button:active{transform:scale(.98)}
+.drop{border:2px dashed rgba(45,212,191,.5);border-radius:16px;padding:28px;text-align:center;color:#9fb3b8;cursor:pointer}
+.drop:hover{background:rgba(45,212,191,.07)}
+#status{margin:14px 2px;color:#fbbf24;min-height:22px}
+.item{background:rgba(255,255,255,.06);border-radius:16px;padding:16px;margin:10px 0;border-inline-start:5px solid #22c55e}
+.item.amb{border-inline-start-color:#f59e0b}
+.raw{font-size:19px;font-weight:700}.badge{font-size:12px;padding:3px 10px;border-radius:99px;background:#14532d;color:#bbf7d0}
+.amb .badge{background:#713f12;color:#fde68a}
+.cand{margin-top:8px;color:#cbd5e1}.score{color:#7d8f96;font-size:13px}
+a{color:#2dd4bf;text-decoration:none;font-size:14px}
+.foot{color:#7d8f96;font-size:13px;text-align:center;margin-top:26px}
+</style></head><body><div class="wrap">
+<div class="logo">💊 PHARMA <span>VISION</span> AI</div>
+<div class="sub">مساعد الصيدلي لقراءة الروشتات — مرشحين ومراجعة، من غير تأكيد تلقائي.</div>
+
+<div class="card"><h3>تسجيل / دخول</h3>
+<input id="email" type="email" placeholder="الإيميل">
+<input id="pass" type="password" placeholder="كلمة السر (10 حروف أو أكتر)">
+<button id="reg">إنشاء حساب</button><button id="login" class="ghost">دخول</button>
+<div id="auth" style="margin-top:10px;color:#2dd4bf"></div></div>
+
+<div class="card"><h3>قراءة روشتة</h3>
+<div class="drop" id="drop">📷 دوس هنا واختار صورة الروشتة<br><small>من غير اسم المريض</small></div>
+<input type="file" id="f" accept="image/*" hidden>
+<div id="fname" style="margin-top:8px;color:#9fb3b8"></div>
+<button id="go" style="width:100%;margin-top:14px">اقرأ الروشتة</button></div>
+
 <div id="status"></div><div id="out"></div>
+<div class="foot">التقرير للصيدلي — القرار النهائي للصيدلي المرخص.</div>
+</div>
 <script>
 let TOKEN=localStorage.getItem('tok')||'';
-async function auth(path){try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('pass').value,name:'صيدلي'})});const d=await r.json();
- if(d.token){TOKEN=d.token;localStorage.setItem('tok',TOKEN);authEl.textContent='تمام، سجلت دخول ✅'}else if(r.ok){authEl.textContent='اتسجلت، دوس ادخل'}else authEl.textContent='غلط: '+(d.error||r.status)}catch(e){authEl.textContent='خطأ: '+e.message}}
-const authEl=document.getElementById('auth');
-document.getElementById('reg').onclick=()=>auth('/api/v1/auth/register');
-document.getElementById('login').onclick=()=>auth('/api/v1/auth/login');
+const $=id=>document.getElementById(id);
+async function auth(path){try{
+ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({email:$('email').value,password:$('pass').value,name:'صيدلي'})});
+ const d=await r.json();
+ if(d.token){TOKEN=d.token;localStorage.setItem('tok',TOKEN);$('auth').textContent='تمام، سجلت دخول ✅'}
+ else if(r.ok)$('auth').textContent='اتسجلت ✅ دوس دخول';
+ else $('auth').textContent='غلط: '+(d.error||r.status);
+}catch(e){$('auth').textContent='خطأ: '+e.message}}
+$('reg').onclick=()=>auth('/api/v1/auth/register');
+$('login').onclick=()=>auth('/api/v1/auth/login');
+$('drop').onclick=()=>$('f').click();
+$('f').onchange=()=>$('fname').textContent=$('f').files[0]?.name||'';
 const EDDB="https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx";
-document.getElementById('go').onclick=async()=>{
- const file=document.getElementById('f').files[0];
- if(!file){alert('اختر صورة الأول');return}
- document.getElementById('status').textContent='جاري القراءة من كل المصادر…';
- const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(file)});
+$('go').onclick=async()=>{
+ const file=$('f').files[0];
+ if(!TOKEN){$('status').textContent='سجل دخول الأول';return}
+ if(!file){$('status').textContent='اختر صورة الأول';return}
+ $('status').textContent='جاري القراءة من كل المصادر… ⏳';$('out').innerHTML='';
  try{
-  const r=await fetch('/api/v1/ensemble-report',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({image_b64:b64})});
+  const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(file)});
+  const r=await fetch('/api/v1/ensemble-report',{method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
+   body:JSON.stringify({image_b64:b64})});
   const data=await r.json();
-  document.getElementById('status').textContent=
-   `خلص في ${data.elapsed_s}ث — مصادر: ${data.providers_used.join('، ')}`;
-  document.getElementById('out').innerHTML=data.items.map(it=>`
-   <div class="card ${it.state==='ambiguous_abstain'?'amb':'ok'}">
-   <b>${it.raw}</b> ${it.state==='ambiguous_abstain'?'⚠️ غامض — اختر بنفسك':'مراجعة'}<br>
-   ${it.candidates.map(c=>`${c.name} <span class="score">(${c.score})</span>`).join(' • ')||'لا مرشحين'}<br>
-   ${it.candidates[0]?`<a target="_blank" href="${EDDB}#trade=${encodeURIComponent(it.candidates[0].name)}">تحقق على هيئة الدواء</a>`:''}
+  if(!r.ok){$('status').textContent='خطأ: '+(data.error||r.status);return}
+  $('status').textContent=`خلص في ${data.elapsed_s} ثانية — المصادر: ${(data.providers_used||[]).join('، ')}`;
+  $('out').innerHTML=data.items.map(it=>`
+   <div class="item ${it.state==='ambiguous_abstain'?'amb':''}">
+   <span class="raw">${it.raw}</span>
+   <span class="badge">${it.state==='ambiguous_abstain'?'⚠️ غامض — اختر بنفسك':'مراجعة'}</span>
+   <div class="cand">${it.candidates.map(c=>`${c.name} <span class="score">(${c.score})</span>`).join(' • ')||'لا مرشحين'}</div>
+   ${it.candidates[0]?`<a target="_blank" href="${EDDB}#trade=${encodeURIComponent(it.candidates[0].name)}">تحقق على هيئة الدواء ↗</a>`:''}
    </div>`).join('');
- }catch(e){document.getElementById('status').textContent='حصل خطأ: '+e}
+ }catch(e){$('status').textContent='خطأ: '+e.message}
 };
 </script></body></html>
