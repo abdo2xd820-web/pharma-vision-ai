@@ -18,6 +18,8 @@ import uuid
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import threading as _threading
+_ENSEMBLE_SLOTS = _threading.BoundedSemaphore(4)  # load guard
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -1172,7 +1174,13 @@ def make_handler(app: App):
             if path == "/api/v1/learn":
                 return self._send(*app.learn_alias(user, payload))
             if path == "/api/v1/ensemble-report":
-                return self._send(*app.ensemble_report(user, payload))
+                if not _ENSEMBLE_SLOTS.acquire(timeout=25):
+                    return self._send(429, {"error": "busy",
+                        "message": "السيرفر مشغول دلوقتي، جرّب بعد ثواني"})
+                try:
+                    return self._send(*app.ensemble_report(user, payload))
+                finally:
+                    _ENSEMBLE_SLOTS.release()
             if path == "/api/v1/candidates":
                 return self._send(*app.candidates(user, payload))
             if path == "/api/v1/prescriptions":
@@ -1211,6 +1219,8 @@ def make_handler(app: App):
 def serve(config: Config | None = None, host: str = "0.0.0.0", port: int = 8765):
     app = App(config or Config.from_env())
     app.start_retention_scheduler()
+    ThreadingHTTPServer.daemon_threads = True
+    ThreadingHTTPServer.request_queue_size = 128
     server = ThreadingHTTPServer((host, port), make_handler(app))
     print(f"PHARMA VISION AI Phase 2.0 (synthetic/mock) at http://{host}:{port}")
     server.serve_forever()
