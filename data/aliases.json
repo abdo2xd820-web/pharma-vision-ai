@@ -1,0 +1,37 @@
+{
+ "sedel": {
+  "drug": "Sedal",
+  "reviewed": false,
+  "reviewer": ""
+ },
+ "calgry": {
+  "drug": "Cal Mg D",
+  "reviewed": true,
+  "reviewer": "marvin 2026-12-15"
+ },
+ "calfory": {
+  "drug": "Cal Mg D",
+  "reviewed": true,
+  "reviewer": "marvin 2026-12-15"
+ },
+ "mellit": {
+  "drug": "Mellitofix",
+  "reviewed": true,
+  "reviewer": "marvin 2026-12-15"
+ },
+ "prenothin plus": {
+  "drug": "Prenatin Plus",
+  "reviewed": true,
+  "reviewer": "marvin 2026-12-15"
+ },
+ "clarimore": {
+  "drug": "Clarimore",
+  "reviewed": true,
+  "reviewer": "marvin 2026-12-15"
+ },
+ "condiche": {
+  "drug": "Candicure",
+  "reviewed": true,
+  "reviewer": "marvin 2026-12-15"
+ }
+}
