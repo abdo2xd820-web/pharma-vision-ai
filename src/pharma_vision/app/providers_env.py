@@ -1,0 +1,47 @@
+"""Server-side provider calls using env keys (Railway Variables)."""
+import base64, json, os, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor, wait
+PROMPT=("Transcribe each handwritten drug name in this Egyptian prescription crop, "
+        "one per line, exactly as written with form if visible. Mark unclear ?.")
+def _call(url, key, payload):
+    req=urllib.request.Request(url,data=json.dumps(payload).encode(),
+        headers={"Content-Type":"application/json","User-Agent":"Mozilla/5.0",
+                 "Authorization":f"Bearer {key}"},method="POST")
+    with urllib.request.urlopen(req,timeout=25) as r:
+        return json.loads(r.read())
+def _lines(text):
+    return [l.strip("-•0123456789. ") for l in text.splitlines() if l.strip()]
+def fetch_readings(image: bytes) -> list:
+    b64=base64.b64encode(image).decode()
+    msg=[{"role":"user","content":[{"type":"text","text":PROMPT},
+        {"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}"}}]}]
+    jobs=[]
+    if os.environ.get("GEMINI_API_KEY"):
+        jobs.append(("gemini_free","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                     os.environ["GEMINI_API_KEY"],{"model":"gemini-3.5-flash-lite","messages":msg}))
+    if os.environ.get("OPENROUTER_API_KEY"):
+        jobs.append(("openrouter_muse_ember_free","https://openrouter.ai/api/v1/chat/completions",
+                     os.environ["OPENROUTER_API_KEY"],{"model":"meta/muse-ember-1.1:free","messages":msg}))
+    if os.environ.get("GROQ_API_KEY"):
+        jobs.append(("groq_qwen_free","https://api.groq.com/openai/v1/chat/completions",
+                     os.environ["GROQ_API_KEY"],{"model":"qwen/qwen3.8-27b","messages":msg}))
+    if os.environ.get("CLOUDFLARE_API_TOKEN") and os.environ.get("CF_ACCOUNT_ID"):
+        jobs.append(("cloudflare_llama_vision_free",
+            f"https://api.cloudflare.com/client/v4/accounts/{os.environ['CF_ACCOUNT_ID']}/ai/run/@cf/meta/llama-3.2-11b-vision-instruct",
+            os.environ["CLOUDFLARE_API_TOKEN"],{"messages":msg}))
+    def run(job):
+        name,url,key,payload=job
+        try:
+            out=_call(url,key,payload)
+            text=(out.get("result") or out)["choices"][0]["message"]["content"]
+            return {"provider":name,"lines":_lines(text)}
+        except Exception:
+            return None
+    readings=[]
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs=[ex.submit(run,j) for j in jobs]
+        done,_=wait(futs,timeout=20)
+        for f in done:
+            r=f.result()
+            if r and r["lines"]: readings.append(r)
+    return readings
