@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: pharma-vision-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: PYTHONPATH=src python3 scripts/run_phase20.py --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PHARMA_ENV
+        value: production
+      - key: PHARMA_SECRET
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: 3.12.3
