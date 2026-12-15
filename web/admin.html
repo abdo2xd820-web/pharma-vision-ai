@@ -1,0 +1,33 @@
+<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لوحة صاحب التطبيق</title>
+<style>body{background:#0b1220;color:#e6f4f1;font-family:sans-serif;margin:0;padding:20px}
+.card{background:#131436;border:1px solid #1e3a3a;border-radius:16px;padding:16px;margin:14px 0}
+h2{color:#2ee6c8}table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid #223;padding:8px;text-align:right}
+input,button{padding:12px;border-radius:12px;border:1px solid #2ee6c8;background:#0f2a2e;color:#fff;width:100%;margin:6px 0;box-sizing:border-box}
+button{background:#2ee6c8;color:#0b1220;font-weight:bold;cursor:pointer}</style></head><body>
+<h2>👑 لوحة صاحب التطبيق — PHARMA VISION AI</h2>
+<div class="card"><input id="email" type="email" placeholder="إيميل الأدمن">
+<input id="pass" type="password" placeholder="كلمة السر">
+<button onclick="load()">دخول وعرض البيانات</button><div id="msg"></div></div>
+<div id="out"></div>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function load(){
+ const r=await fetch('/api/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({email:email.value,password:pass.value})});
+ const d=await r.json(); if(!r.ok){msg.textContent='❌ '+(d.error||r.status);return}
+ const r2=await fetch('/api/v1/admin/overview',{method:'POST',
+  headers:{'Content-Type':'application/json','Authorization':'Bearer '+d.token},body:'{}'});
+ const o=await r2.json(); if(!r2.ok){msg.textContent='❌ '+(o.error||r2.status)+' — الحساب ده مش أدمن';return}
+ msg.textContent='';
+ const tbl=(title,rows,cols)=>`<div class="card"><h2>${title} (${rows.length})</h2><table>`+
+  rows.map(x=>'<tr>'+cols.map(c=>`<td>${esc(x[c])}</td>`).join('')+'</tr>').join('')+'</table></div>';
+ out.innerHTML=`<div class="card"><h2>📊 الأرقام</h2>مستخدمين: ${o.counts.users} • دعم مفتوح: ${o.counts.support_open} • أدوية اتعلمها: ${o.counts.learned} • قراءات: ${o.counts.readings}</div>`
+ +tbl('👥 المستخدمين',o.users,['email','role','display_name'])
+ +tbl('🛟 رسائل الدعم',o.support,['subject','message','status','created_at'])
+ +tbl('🧠 اللي اتعلمه من الصيادلة',o.learned,['ink','drug','confirmations'])
+ +tbl('📄 آخر القراءات',o.readings,['raw_lines','created_at']);
+}
+</script></body></html>
