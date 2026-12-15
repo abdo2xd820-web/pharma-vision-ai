@@ -119,6 +119,8 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
         if real_patient and info.get("kind")=="cloud_free" and not paid_privacy_confirmed:
             refused.append({"provider":r["provider"],"reason":"free_tier_real_patient_refused"}); continue
         used.append(r)
+    WEIGHT={"gemini_free":3,"gemini_free_pass2":2,"openrouter_muse_ember_free":2,
+            "groq_qwen_free":1,"cloudflare_llama_vision_free":1}
     votes=Counter(); providers_of={}
     for r in used:
         for line in r.get("lines",[]):
@@ -133,11 +135,11 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
                 if _sim(key,existing)>=0.72:
                     match=existing; break
             key=match or key
-            votes[key]+=1; providers_of.setdefault(key,set()).add(r["provider"])
+            votes[key]+=WEIGHT.get(r["provider"],1); providers_of.setdefault(key,set()).add(r["provider"])
     lines=[]
     for key,count in votes.most_common():
         lines.append({"text":key,"votes":count,"providers":sorted(providers_of[key]),
-                      "agreement":"consensus" if count>=2 else "single_source",
+                      "agreement":"consensus" if len(providers_of[key])>=2 else "single_source",
                       "requires_pharmacist_review":True})
     return {"lines":lines,"providers_used":[r["provider"] for r in used],
             "providers_refused":refused,
