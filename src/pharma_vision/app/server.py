@@ -708,7 +708,38 @@ class App:
                               index_path=self.config.name_index_path)
         result["report"] = pharmacist_report(result)
         result["elapsed_s"] = round(_time.time() - t0, 2)
+        try:  # learning log: raw lines only, no image/identifiers
+            import json as _json
+            from datetime import datetime, timezone
+            with self.db() as conn:
+                conn.execute(
+                    "INSERT INTO reading_log(user_id,raw_lines,created_at)"
+                    " VALUES (?,?,?)",
+                    (user["user_id"],
+                     _json.dumps([i["raw"] for i in result["items"]])[:4000],
+                     datetime.now(timezone.utc).isoformat()))
+        except Exception:
+            pass
         return 200, result
+
+    def learn_alias(self, user, payload: dict) -> tuple[int, dict]:
+        """Pharmacist confirms raw ink -> drug; system learns it."""
+        if not can(user["role"], "review"):
+            return 403, {"error": "forbidden"}
+        ink = str(payload.get("ink", "")).lower().strip()[:80]
+        drug = str(payload.get("drug", "")).strip()[:128]
+        if not ink or not drug:
+            return 400, {"error": "ink and drug required"}
+        from datetime import datetime, timezone
+        now = datetime.now(timezone.utc).isoformat()
+        with self.db() as conn:
+            conn.execute(
+                "INSERT INTO learned_aliases(ink,drug,confirmations,"
+                "first_seen,last_seen) VALUES (?,?,1,?,?)"
+                " ON CONFLICT(ink) DO UPDATE SET drug=excluded.drug,"
+                " confirmations=confirmations+1, last_seen=excluded.last_seen",
+                (ink, drug, now, now))
+        return 201, {"learned": ink, "drug": drug}
 
     def regions(self, user, prescription_id: str) -> tuple[int, dict]:
         if not can(user["role"], "review"):
@@ -1023,6 +1054,8 @@ def make_handler(app: App):
                 return self._send(401, {"error": "unauthorized"})
             if path == "/api/v1/support":
                 return self._send(*app.support_ticket(user, payload))
+            if path == "/api/v1/learn":
+                return self._send(*app.learn_alias(user, payload))
             if path == "/api/v1/ensemble-report":
                 return self._send(*app.ensemble_report(user, payload))
             if path == "/api/v1/candidates":
