@@ -94,49 +94,34 @@ def reread_hard_lines(image_bytes, items, reader, *,
     """
     if real_patient and not (paid_privacy_confirmed or consented_anonymized):
         raise PermissionError("free_tier_real_patient_refused")
-    results = []
-    for item in select_hard_items(items)[:4]:  # cap: speed
+    def _one(item):
         entry = {"raw": item.get("raw"), "state_before": item.get("state"),
                  "candidates": item.get("candidates", [])[:3],
                  "confirmed": False, "requires_pharmacist_review": True}
         bbox = item.get("bbox")
         if not bbox:
             entry.update({"reread": "skipped", "reason": "no_bbox"})
-            results.append(entry)
-            continue
-        crop = crop_line(image_bytes, bbox)
-        prompt = build_reread_prompt(item.get("raw", ""), entry["candidates"])
-        parsed = parse_reread(reader(crop, prompt), entry["candidates"])
+            return entry
+        try:
+            crop = crop_line(image_bytes, bbox)
+            prompt = build_reread_prompt(item.get("raw", ""), entry["candidates"])
+            parsed = parse_reread(reader(crop, prompt), entry["candidates"])
+        except Exception:
+            entry.update({"reread": "failed"})
+            return entry
         entry.update({"reread": "done",
                       "crop_bytes": len(crop),
                       "crop_b64_len": len(base64.b64encode(crop)),
                       **parsed,
-                      # A match is evidence, never confirmation: the
-                      # item stays in pharmacist review either way.
                       "state_after": "ambiguous_abstain"})
-        results.append(entry)
+        return entry
+    hard = select_hard_items(items)[:4]  # cap: speed
+    if len(hard) > 1:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=len(hard)) as ex:
+            results = list(ex.map(_one, hard))
+    else:
+        results = [_one(it) for it in hard]
     return {"hard_lines": results,
             "scope_note": "Cropped re-read evidence only; no candidate "
                           "confirmed; pharmacist chooses."}
-
-
-def assign_bboxes(items, regions):
-    """Attach region bboxes to items by vertical order.
-
-    Consensus lines arrive roughly top-to-bottom as read; detected
-    regions are top-to-bottom by construction. When counts differ,
-    map proportionally by position. This is an approximation labelled
-    in evidence (bbox_source=region_order), never exact alignment.
-    """
-    boxes = [r["bbox"] for r in sorted(regions, key=lambda r: r["bbox"]["y"])
-             if isinstance(r, dict) and isinstance(r.get("bbox"), dict)]
-    if not boxes or not items:
-        return items
-    for i, item in enumerate(items):
-        if item.get("bbox"):
-            continue
-        pos = i / max(1, len(items) - 1) if len(items) > 1 else 0
-        idx = min(len(boxes) - 1, round(pos * (len(boxes) - 1)))
-        item["bbox"] = boxes[idx]
-        item["bbox_source"] = "region_order_approx"
-    return items
