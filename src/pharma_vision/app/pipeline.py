@@ -17,7 +17,11 @@ def run_pipeline(image_bytes, readings, *, index_path=None,
                                  paid_privacy_confirmed=paid_privacy_confirmed)
     items = []
     for line in consensus["lines"]:
-        r = retrieve(line["text"], index_path=index_path)
+        import re as _re
+        _fm = _re.search(r"\b(tab|tabs|tablet|cap|caps|capsule|sup|supp|syrup|amp|vial|inj|cream|oint|gel|drops|sachet)\b",
+                         line["text"], _re.I)
+        r = retrieve(line["text"], form=_fm.group(1) if _fm else None,
+                     index_path=index_path)
         items.append({"raw": line["text"], "agreement": line["agreement"],
                       "providers": line["providers"], "state": r["state"],
                       "candidates": r["candidates"][:3],
