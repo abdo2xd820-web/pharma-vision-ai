@@ -123,7 +123,10 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
     for r in used:
         for line in r.get("lines",[]):
             key=_norm(line)
-            if not key or len(key.split())>5 or len(key)<3: continue
+            if not key or len(key.split())>4 or len(key)<3: continue
+            if any(w in key for w in ("transcrib","handwritten","unclear names","drug names","prescription","following","here are")): continue
+            key=key.replace(" unclear","").replace("unclear ","").strip()
+            if not key: continue
             # merge near-identical lines across passes (fuzzy consensus)
             match=None
             for existing in list(votes):
