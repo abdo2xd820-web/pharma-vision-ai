@@ -697,13 +697,13 @@ class App:
             return 400, {"error": "invalid image"}
         if not image or len(image) > self.config.max_image_bytes:
             return 413, {"error": "image too large"}
+        t0 = _time.time()
         readings = payload.get("readings") or []
         if not readings:
             from .providers_env import fetch_readings
             readings = fetch_readings(image)
         if not isinstance(readings, list) or not readings:
             return 503, {"error": "no provider readings; set provider keys"}
-        t0 = _time.time()
         result = run_pipeline(image, readings,
                               index_path=self.config.name_index_path)
         result["report"] = pharmacist_report(result)
