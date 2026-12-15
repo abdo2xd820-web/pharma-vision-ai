@@ -63,7 +63,12 @@ $('go').onclick=async()=>{
  if(!file){$('status').textContent='اختر صورة الأول';return}
  $('status').textContent='جاري القراءة من كل المصادر… ⏳';$('out').innerHTML='';
  try{
-  const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(file)});
+  const b64=await new Promise(res=>{const img=new Image();img.onload=()=>{
+   const scale=Math.min(1,1400/Math.max(img.width,img.height));
+   const c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;
+   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+   res(c.toDataURL('image/jpeg',0.85).split(',')[1])};
+   img.src=URL.createObjectURL(file)});
   const r=await fetch('/api/v1/ensemble-report',{method:'POST',
    headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
    body:JSON.stringify({image_b64:b64})});
