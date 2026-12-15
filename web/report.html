@@ -23,17 +23,17 @@ button:active{transform:scale(.98)}
 a{color:#2dd4bf;text-decoration:none;font-size:14px}
 .foot{color:#7d8f96;font-size:13px;text-align:center;margin-top:26px}
 </style></head><body><div class="wrap">
-<div class="logo">💊 PHARMA <span>VISION</span> AI</div>
+<button id="langBtn" style="float:left;background:#1e293b;color:#2ee6c8;border:1px solid #2ee6c8;border-radius:20px;padding:6px 16px;cursor:pointer;font-weight:bold">EN</button><div class="logo">💊 PHARMA <span>VISION</span> AI</div>
 <div class="sub">مساعد الصيدلي لقراءة الروشتات — مرشحين ومراجعة، من غير تأكيد تلقائي.</div>
 
-<div class="card"><h3>تسجيل / دخول</h3>
+<div class="card"><h3 id="authTitle">تسجيل / دخول</h3>
 <input id="email" type="email" placeholder="الإيميل">
 <input id="pass" type="password" placeholder="كلمة السر (10 حروف أو أكتر)">
 <button id="reg">إنشاء حساب</button><button id="login" class="ghost">دخول</button>
 <div id="auth" style="margin-top:10px;color:#2dd4bf"></div></div>
 
-<div class="card"><h3>قراءة روشتة</h3>
-<div class="drop" id="drop">📷 دوس هنا واختار صورة الروشتة<br><small>من غير اسم المريض</small></div>
+<div class="card"><h3 id="readTitle">قراءة روشتة</h3>
+<div class="drop" id="drop"><span id="pickLabel">📷 دوس هنا واختار صورة الروشتة</span><br><small id="nonameLabel">من غير اسم المريض</small></div>
 <input type="file" id="f" accept="image/*" hidden>
 <div id="fname" style="margin-top:8px;color:#9fb3b8"></div>
 <button id="go" style="width:100%;margin-top:14px">اقرأ الروشتة</button></div>
@@ -82,12 +82,27 @@ $('go').onclick=async()=>{
   $('out').innerHTML=data.items.map(it=>`
    <div class="item ${it.state==='ambiguous_abstain'?'amb':''}">
    <span class="raw">${it.candidates[0]?it.candidates[0].name:it.raw}</span>
-   <div class="score">القراءة الحرفية: ${it.raw}</div>
+   <div class="score">${I18N[LANG].lit}${it.raw}</div>
    ${it.analysis?`<div class="score">🧪 ${[it.analysis.ingredient,it.analysis.form,it.analysis.strength].filter(Boolean).slice(0,3).join(' • ')}</div>`:''}
-   <span class="badge">${it.state==='ambiguous_abstain'?'⚠️ غامض — اختر بنفسك':'مراجعة'}</span>
-   <div class="cand">${it.candidates.map(c=>`<button class="ghost" style="padding:6px 12px;font-size:14px" onclick="learn('${it.raw.replace(/'/g,'')}','${c.name.replace(/'/g,'')}',this)">${c.name} <span class="score">(${c.score})</span> ✓</button>`).join(' ')||'لا مرشحين'}</div>
+   <span class="badge">${it.state==='ambiguous_abstain'?I18N[LANG].amb:I18N[LANG].rev}</span>
+   <div class="cand">${it.candidates.map(c=>`<button class="ghost" style="padding:6px 12px;font-size:14px" onclick="learn('${it.raw.replace(/'/g,'')}','${c.name.replace(/'/g,'')}',this)">${c.name} <span class="score">(${c.score})</span> ✓</button>`).join(' ')||I18N[LANG].none}</div>
    ${it.candidates[0]?`<a target="_blank" href="${EDDB}#trade=${encodeURIComponent(it.candidates[0].name)}">تحقق على هيئة الدواء ↗</a>`:''}
    </div>`).join('');
  }catch(e){$('status').textContent='خطأ: '+e.message}
 };
-</script></body></html>
+</script>
+<script>
+const I18N={ar:{dir:'rtl',sub:'مساعد الصيدلي لقراءة الروشتات — مرشحين ومراجعة، من غير تأكيد تلقائي.',auth:'تسجيل / دخول',reg:'إنشاء حساب',login:'دخول',read:'قراءة روشتة',pick:'📷 دوس هنا واختار صورة الروشتة',noname:'من غير اسم المريض',go:'اقرأ الروشتة',foot:'التقرير للصيدلي — القرار النهائي للصيدلي المرخص.',lit:'القراءة الحرفية: ',amb:'⚠️ غامض — اختر بنفسك',rev:'مراجعة',none:'لا مرشحين',verify:'تحقق على هيئة الدواء ↗',learned:'اتعلمها ✅ ',email:'البريد الإلكتروني',pass:'كلمة المرور'},
+en:{dir:'ltr',sub:'Pharmacist assistant for reading prescriptions — candidates and review, no auto-confirmation.',auth:'Register / Login',reg:'Create account',login:'Login',read:'Read prescription',pick:'📷 Tap here and choose the prescription photo',noname:'Without patient name',go:'Read prescription',foot:'Report for the pharmacist — final decision is the licensed pharmacist.',lit:'Literal reading: ',amb:'⚠️ Ambiguous — choose yourself',rev:'Review',none:'No candidates',verify:'Verify on EDA ↗',learned:'Learned ✅ ',email:'Email',pass:'Password'}};
+let LANG=localStorage.getItem('lang')||'ar';
+function applyLang(){const t=I18N[LANG];document.documentElement.lang=LANG;document.documentElement.dir=t.dir;
+document.getElementById('langBtn').textContent=LANG==='ar'?'EN':'عربي';
+const set=(sel,txt)=>{const e=document.querySelector(sel);if(e)e.textContent=txt};
+set('.sub',t.sub);set('#authTitle',t.auth);set('#reg',t.reg);set('#login',t.login);
+set('#readTitle',t.read);set('#pickLabel',t.pick);set('#nonameLabel',t.noname);set('#go',t.go);set('.foot',t.foot);
+const em=document.getElementById('email'),pw=document.getElementById('pass');
+if(em)em.placeholder=t.email;if(pw)pw.placeholder=t.pass;}
+document.getElementById('langBtn').onclick=()=>{LANG=LANG==='ar'?'en':'ar';localStorage.setItem('lang',LANG);applyLang()};
+window.addEventListener('DOMContentLoaded',applyLang);
+</script>
+</body></html>
