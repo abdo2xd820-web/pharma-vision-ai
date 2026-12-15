@@ -22,7 +22,12 @@ def run_pipeline(image_bytes, readings, *, index_path=None,
                          line["text"], _re.I)
         r = retrieve(line["text"], form=_fm.group(1) if _fm else None,
                      index_path=index_path)
+        _top = r["candidates"][0]["score"] if r["candidates"] else 0
         items.append({"raw": line["text"], "agreement": line["agreement"],
+                      # Honest coverage flag: a correct raw reading of a
+                      # brand absent from the Egyptian index must not be
+                      # dressed up as a weak look-alike candidate.
+                      "index_match": "strong" if _top >= 0.85 else "weak_or_absent",
                       "providers": line["providers"], "state": r["state"],
                       "candidates": r["candidates"][:3],
                       "confirmed": False,
