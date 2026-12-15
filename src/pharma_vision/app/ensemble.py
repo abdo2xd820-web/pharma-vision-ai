@@ -1,0 +1,142 @@
+"""Free-tier recognition ensemble (Phase 2.6-prep).
+
+Combines independent raw readings; never interprets drugs itself.
+Providers: gemini_free (synthetic/consented-nonpatient only),
+azure_read_free (500 pages/mo), google_vision_free (1000/mo),
+tesseract_local (offline, printed), qwen_local (offline weights).
+Real patient prescriptions are refused for free-tier cloud providers
+unless paid-tier privacy is confirmed in config.
+"""
+from __future__ import annotations
+from collections import Counter
+import re
+
+PROVIDERS = {
+ "gemini_free": {"kind":"cloud_free","monthly_free":"rate-limited","arabic_handwriting":"best measured (KITAB CER 0.19 KHATT)","privacy":"free tier may improve products; synthetic only"},
+ "azure_read_free": {"kind":"cloud_free","monthly_free":500,"arabic_handwriting":"documented v4.0; weak measured CER","privacy":"confirm terms"},
+ "google_vision_free": {"kind":"cloud_free","monthly_free":1000,"arabic_handwriting":"not listed; printed ar","privacy":"confirm terms"},
+ "ocr_space_free": {"kind":"cloud_free","monthly_free":"demo key limited","arabic_handwriting":"very weak measured on trial","privacy":"synthetic only"},
+ "tesseract_local": {"kind":"local","monthly_free":"unlimited","arabic_handwriting":"printed only, weak","privacy":"offline"},
+ "qwen_local": {"kind":"local","monthly_free":"unlimited","arabic_handwriting":"unverified; needs GPU","privacy":"offline"},
+ # Checked 2026-12-15: one OpenRouter key, no card, 50 free-model
+ # requests/day shared across :free models (20/min). Several distinct
+ # vision models behind that one key, so each model is its own provider
+ # id below; votes must never count one gateway as one voice.
+ "openrouter_nemotron_vl_free": {"kind":"cloud_free","monthly_free":"50 req/day shared :free pool","model":"nvidia/nemotron-3.5-super-vl:free","privacy":"free tier; synthetic/consented-nonpatient only"},
+ "openrouter_gemma4_free": {"kind":"cloud_free","monthly_free":"50 req/day shared :free pool","model":"google/gemma-4-31b-it:free","privacy":"free tier; synthetic/consented-nonpatient only"},
+ "openrouter_muse_ember_free": {"kind":"cloud_free","monthly_free":"50 req/day shared :free pool","model":"meta/muse-ember-1.1:free","privacy":"free tier; synthetic/consented-nonpatient only"},
+ "groq_llama4_scout_free": {"kind":"cloud_free","monthly_free":"free plan rate-limited","model":"meta-llama/llama-4-scout-17b-16e-instruct","privacy":"free tier; synthetic/consented-nonpatient only"},
+ "groq_llama4_maverick_free": {"kind":"cloud_free","monthly_free":"free plan rate-limited","model":"meta-llama/llama-4-maverick-17b-128e-instruct","privacy":"free tier; synthetic/consented-nonpatient only"},
+ # Mistral Free mode is deliberately NOT registered: current reports
+ # conflict on whether direct API/OCR calls work at all in Free mode
+ # (402/zero quota) and inputs may train models unless opted out.
+}
+
+# OpenAI-compatible free gateways. The key is supplied by the caller at
+# runtime from secure storage; it is never stored in this module.
+GATEWAYS = {
+ "openrouter": "https://openrouter.ai/api/v1/chat/completions",
+ "groq": "https://api.groq.com/openai/v1/chat/completions",
+}
+
+READING_PROMPT = (
+ "Transcribe each handwritten medication line exactly as written, one line "
+ "per medication, preserving uncertain letters with ?. Do not interpret, "
+ "correct, or invent drug names. Output only the lines."
+)
+
+def build_vision_request(gateway, provider, image_b64, *, prompt=READING_PROMPT):
+    """Build (url, payload) for a free vision model. No network call."""
+    if gateway not in GATEWAYS:
+        raise ValueError(f"unknown gateway: {gateway}")
+    info = PROVIDERS.get(provider)
+    if not info or "model" not in info:
+        raise ValueError(f"provider has no registered model: {provider}")
+    if not provider.startswith(gateway + "_"):
+        raise ValueError(f"provider {provider} is not served by {gateway}")
+    payload = {
+        "model": info["model"],
+        "temperature": 0,
+        "messages": [{"role": "user", "content": [
+            {"type": "text", "text": prompt},
+            {"type": "image_url",
+             "image_url": {"url": "data:image/jpeg;base64," + image_b64}},
+        ]}],
+    }
+    return GATEWAYS[gateway], payload
+
+def parse_vision_response(provider, data):
+    """Turn an OpenAI-compatible response into a combine_readings entry."""
+    try:
+        text = data["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise ValueError("unexpected vision response shape") from exc
+    lines = [ln.strip(" -*\t") for ln in str(text).splitlines()]
+    lines = [ln for ln in lines if ln]
+    return {"provider": provider, "lines": lines, "cost_usd": 0}
+
+def read_with_gateway(gateway, provider, image_b64, api_key, *,
+                      real_patient=False, paid_privacy_confirmed=False,
+                      transport=None):
+    """One raw reading from a free gateway.
+
+    Refuses real-patient images on free tiers before any network call.
+    `transport(url, payload, api_key) -> dict` is injectable for tests;
+    the default uses urllib with redirects left to the stdlib default
+    for this fixed https endpoint.
+    """
+    info = PROVIDERS.get(provider, {})
+    if real_patient and info.get("kind") == "cloud_free" \
+            and not paid_privacy_confirmed:
+        raise PermissionError("free_tier_real_patient_refused")
+    url, payload = build_vision_request(gateway, provider, image_b64)
+    if transport is None:
+        import json as _json
+        import urllib.request
+        req = urllib.request.Request(
+            url, data=_json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json",
+                     "Authorization": "Bearer " + api_key})
+        with urllib.request.urlopen(req, timeout=120) as resp:
+            data = _json.loads(resp.read().decode())
+    else:
+        data = transport(url, payload, api_key)
+    return parse_vision_response(provider, data)
+
+FORM_WORDS={"tab","tabs","tablet","cap","caps","capsule","sup","supp","syrup","amp","vial","cream","oint","gel","drops","sachet","r"}
+def _norm(s):
+    words=re.sub(r"[^a-z0-9 ]","",s.lower()).split()
+    return " ".join(w for w in words if w not in FORM_WORDS).strip()
+def _sim(a,b):
+    import difflib
+    return difflib.SequenceMatcher(None,a,b).ratio()
+
+def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=False):
+    """readings: [{provider, lines:[str], cost_usd}] -> consensus lines."""
+    used=[]; refused=[]
+    for r in readings:
+        info=PROVIDERS.get(r["provider"],{})
+        if real_patient and info.get("kind")=="cloud_free" and not paid_privacy_confirmed:
+            refused.append({"provider":r["provider"],"reason":"free_tier_real_patient_refused"}); continue
+        used.append(r)
+    votes=Counter(); providers_of={}
+    for r in used:
+        for line in r.get("lines",[]):
+            key=_norm(line)
+            if not key or len(key.split())>5 or len(key)<3: continue
+            # merge near-identical lines across passes (fuzzy consensus)
+            match=None
+            for existing in list(votes):
+                if _sim(key,existing)>=0.72:
+                    match=existing; break
+            key=match or key
+            votes[key]+=1; providers_of.setdefault(key,set()).add(r["provider"])
+    lines=[]
+    for key,count in votes.most_common():
+        lines.append({"text":key,"votes":count,"providers":sorted(providers_of[key]),
+                      "agreement":"consensus" if count>=2 else "single_source",
+                      "requires_pharmacist_review":True})
+    return {"lines":lines,"providers_used":[r["provider"] for r in used],
+            "providers_refused":refused,
+            "total_cost_usd":round(sum(r.get("cost_usd",0) for r in used),6),
+            "scope_note":"Raw recognition consensus only; drug interpretation separate."}
