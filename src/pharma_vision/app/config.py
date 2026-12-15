@@ -52,7 +52,7 @@ class Config:
             retention_sweep_seconds=int(os.environ.get("PHARMA_RETENTION_SWEEP_SECONDS", "3600")),
             max_request_bytes=int(os.environ.get("PHARMA_MAX_REQUEST_BYTES", str(16 * 1024 * 1024))),
             max_image_bytes=int(os.environ.get("PHARMA_MAX_IMAGE_BYTES", str(10 * 1024 * 1024))),
-            name_index_path=os.environ.get("PHARMA_NAME_INDEX") or None,
+            name_index_path=os.environ.get("PHARMA_NAME_INDEX") or "data/name-index-egypt.json.gz",
         )
         cfg.validate()  # fail safely before generating any ephemeral secret
         if not cfg.secret:
