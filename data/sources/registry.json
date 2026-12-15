@@ -1,0 +1,217 @@
+{
+ "policy": "Free + trusted + licence-checked only. Every source records licence, allowed uses and what it can/cannot prove. Foreign sources prove ingredients/forms/strengths; they do NOT prove Egyptian registration, Egyptian brand availability or price.",
+ "sources": [
+  {
+   "allowed_uses": [
+    "display",
+    "matching",
+    "commercial",
+    "training"
+   ],
+   "caveat": "US listings submitted by labelers; listing is not FDA approval and not Egyptian registration. Includes cosmetics/OTC noise that must be filtered.",
+   "dosage_forms": 142,
+   "export_date": "2026-12-14",
+   "finished_products": 117248,
+   "licence": "CC0 1.0 (public domain)",
+   "local_file": "drug-data-sources/raw/openfda-ndc.json.zip",
+   "name": "openFDA National Drug Code Directory",
+   "provider": "U.S. Food and Drug Administration",
+   "records": 138921,
+   "source_id": "openfda_ndc",
+   "status": "downloaded",
+   "unique_brand_names": 40569,
+   "unique_ingredients": 7675
+  },
+  {
+   "allowed_uses": [
+    "display",
+    "matching",
+    "commercial",
+    "training"
+   ],
+   "caveat": "US approval applications/products.",
+   "export_date": "2026-12-14",
+   "licence": "CC0 1.0 (public domain)",
+   "local_file": "drug-data-sources/raw/openfda-drugsfda.json.zip",
+   "name": "openFDA Drugs@FDA",
+   "provider": "U.S. Food and Drug Administration",
+   "records": 29516,
+   "source_id": "openfda_drugsfda",
+   "status": "downloaded"
+  },
+  {
+   "allowed_uses": [
+    "display",
+    "matching",
+    "commercial",
+    "training"
+   ],
+   "caveat": "US therapeutic equivalence; not Egyptian equivalence.",
+   "export_date": "2026-12-14",
+   "licence": "CC0 1.0 (public domain)",
+   "local_file": "drug-data-sources/raw/openfda-orangebook.json.zip",
+   "name": "openFDA Orange Book",
+   "provider": "U.S. Food and Drug Administration",
+   "records": 49166,
+   "source_id": "openfda_orangebook",
+   "status": "downloaded"
+  },
+  {
+   "allowed_uses": [
+    "display",
+    "matching",
+    "commercial",
+    "training"
+   ],
+   "caveat": "US-centric normalized names/codes. Replace mirror with official NLM files once a free UTS account exists.",
+   "licence": "Public domain subset, no licence required (full RxNorm needs free UMLS licence; official zip download redirects to UTS login)",
+   "local_files": [
+    "drug-data-sources/raw/rxnorm-concepts.csv",
+    "drug-data-sources/raw/rxnorm-ingredients.csv",
+    "drug-data-sources/raw/rxnorm-brand-ingredients.csv"
+   ],
+   "name": "RxNorm Current Prescribable Content (via DataHub CSV mirror of the NLM public-domain subset)",
+   "provider": "U.S. National Library of Medicine",
+   "records": {
+    "brand_ingredient_links": 6109,
+    "concepts": 82013,
+    "ingredients": 5904
+   },
+   "source_id": "rxnorm_prescribable",
+   "status": "downloaded_mirror"
+  },
+  {
+   "allowed_uses": [
+    "display",
+    "matching"
+   ],
+   "caveat": "EU centrally authorised medicines only; nationally authorised generics missing.",
+   "export_date": "2026-12-14",
+   "licence": "EMA reuse policy (attribution); verify before commercial redistribution",
+   "local_file": "drug-data-sources/raw/ema-medicines.xlsx",
+   "name": "EMA medicines data table",
+   "provider": "European Medicines Agency",
+   "records": 2785,
+   "source_id": "ema_medicines",
+   "status": "downloaded"
+  },
+  {
+   "allowed_uses": [
+    "display",
+    "matching",
+    "research_only"
+   ],
+   "caveat": "Non-commercial licence: reference/prioritisation only, never merged into a commercial dataset.",
+   "licence": "CC BY-NC-SA 3.0 IGO (non-commercial)",
+   "local_file": "drug-data-sources/raw/who-eml-2025.pdf",
+   "name": "WHO Model List of Essential Medicines, 24th list (2025)",
+   "provider": "World Health Organization",
+   "source_id": "who_eml_2025",
+   "status": "downloaded"
+  },
+  {
+   "allowed_uses": [
+    "display",
+    "matching",
+    "commercial",
+    "training"
+   ],
+   "caveat": "US SPL label text ONLY, kept separate from Egyptian product data. Reference material, not a validated structured interaction database, never present as Egyptian-approved information. Every derived answer must expose source + jurisdiction. 179,104/265,657 records lack harmonized openfda brand/generic block.",
+   "files": 14,
+   "licence": "CC0 1.0 via openFDA (https://open.fda.gov/license/), generally unrestricted incl. commercial use, BUT: \"unless otherwise noted\"; patent/trademark and other persons rights unaffected; no warranty; openFDA disclaimer: do not rely on it for medical care, assume results unvalidated. SPL text is labeler-submitted; do not assume every embedded document/field is unrestricted. GMDN exemption on license page concerns device data, not drug labeling.",
+   "name": "openFDA drug labeling (SPL)",
+   "provider": "U.S. Food and Drug Administration",
+   "size_mb": 1795.16,
+   "source_id": "openfda_label",
+   "status": "downloaded",
+   "records": 265657,
+   "local_file": "drug-data-sources/raw/openfda-label/ (14 zip partitions, 1.88 GB)",
+   "source_url": "https://download.open.fda.gov/drug/label/",
+   "retrieved": "2026-12-15",
+   "snapshot": "export 2026-12-14; file meta last_updated 2026-12-11",
+   "jurisdiction": "United States"
+  },
+  {
+   "allowed_uses": [
+    "display",
+    "matching"
+   ],
+   "caveat": "Full release split into multi-GB parts; same SPL content family as openFDA label.",
+   "licence": "Free bulk download; label text reuse needs legal check",
+   "name": "DailyMed SPL labels",
+   "provider": "U.S. National Library of Medicine",
+   "source_id": "dailymed",
+   "status": "deferred_size"
+  },
+  {
+   "allowed_uses": [
+    "display",
+    "matching",
+    "research_only"
+   ],
+   "caveat": "Share-alike can contaminate a commercial dataset; use via API for molecule/mechanism lookup, keep segregated.",
+   "licence": "CC BY-SA 3.0 (share-alike)",
+   "name": "ChEMBL",
+   "provider": "EMBL-EBI",
+   "source_id": "chembl",
+   "status": "registered_not_downloaded"
+  },
+  {
+   "allowed_uses": [
+    "display"
+   ],
+   "caveat": "THE authoritative source for Egyptian registration/brands. Needs official permission/partnership or licensed data; do not scrape around its verification code.",
+   "licence": "No public bulk API/open licence found; search tool with verification code",
+   "name": "Egyptian Drug Authority — Egyptian Drug Database (EDDB)",
+   "provider": "Egyptian Drug Authority",
+   "source_id": "eda_eddb",
+   "status": "official_access_needed"
+  },
+  {
+   "allowed_uses": [
+    "research_only"
+   ],
+   "caveat": "May be used only as a lead list to verify against official/pharmacist sources; never as trusted data, never for commercial training.",
+   "licence": "Unclear/absent",
+   "name": "Unofficial scraped Egyptian drug datasets (GitHub/Kaggle etc.)",
+   "provider": "Unknown third parties",
+   "source_id": "scraped_egyptian_datasets",
+   "status": "quarantined"
+  },
+  {
+   "source_id": "drugeye_egypt",
+   "name": "DRUG EYE app database (com.phycod.drugeye v25.07, assets/finor249.xlsx SQLite)",
+   "provider": "DRUG EYE (user-supplied APK)",
+   "licence": "user-stated permission, licence text not found in APK",
+   "allowed_uses": [
+    "display",
+    "matching"
+   ],
+   "status": "downloaded_user_supplied",
+   "local_file": "drug-data-sources/raw/drugeye-finor249.sqlite",
+   "records": 23596,
+   "with_active_ingredient": 21361,
+   "unique_brands": 16638,
+   "unique_ingredients": 7271,
+   "companies": 5013,
+   "caveat": "Egyptian brands/forms/strengths/companies/prices. UNVERIFIED: prices may be outdated (price_as_of unknown), some routes wrong, cosmetics included. Permission is Marvin's statement on 2026-12-15, not a documented licence; do not claim licensed rights or use for commercial training without documented permission."
+  },
+  {
+   "name": "EDA Periodic Lists (official PDFs)",
+   "jurisdiction": "Egypt",
+   "retrieved": "2026-12-15",
+   "url": "https://www.edaegypt.gov.eg/en/publications-reports-and-eda-in-numbers/eda-publications/periodic-lists/",
+   "licence": "official publication; attribution required",
+   "allowed_uses": [
+    "display",
+    "matching",
+    "verification_evidence"
+   ],
+   "verification_status": "official_partial",
+   "caveats": "High-alert 2025, Do-not-crush 2026, Crash-cart 2025 extracted; EML scanned/no text; OTC link failed. 275 names overlap index. Partial coverage, not full registry.",
+   "source_id": "eda_periodic_lists_official"
+  }
+ ],
+ "updated": "2026-12-15",
+ "version": "0.1.0"
+}
