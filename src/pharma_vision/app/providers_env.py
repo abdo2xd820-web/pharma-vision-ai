@@ -40,8 +40,13 @@ def fetch_readings(image: bytes) -> list:
             return {"provider":name,"lines":_lines(text)}
         except Exception:
             return None
+    # Second Gemini pass: independent re-read, consensus strengthens.
+    if (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")):
+        jobs.append(("gemini_free_pass2","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                     (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),
+                     {"model":"gemini-3.5-flash-lite","messages":msg,"temperature":0.4}))
     readings=[]
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=5) as ex:
         futs=[ex.submit(run,j) for j in jobs]
         done,_=wait(futs,timeout=20)
         for f in done:
