@@ -19,6 +19,18 @@ def load_aliases(path=None):
                     "drug": entry["drug"][:128],
                     "reviewed": entry.get("reviewed") is True,
                     "reviewer": str(entry.get("reviewer", ""))[:64]}
+    try:  # learned from pharmacist confirmations (DB)
+        import sqlite3
+        db = os.environ.get("PHARMA_DB", "")
+        if db and Path(db).exists():
+            conn = sqlite3.connect(db)
+            for ink, drug, conf in conn.execute(
+                    "SELECT ink,drug,confirmations FROM learned_aliases"):
+                out[str(ink).lower()] = {"drug": drug,
+                    "reviewed": conf >= 2, "reviewer": "pharmacist-confirmations"}
+            conn.close()
+    except Exception:
+        pass
     return out
 
 def alias_candidate(raw_text, aliases):
