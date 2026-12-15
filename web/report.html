@@ -56,6 +56,10 @@ $('reg').onclick=()=>auth('/api/v1/auth/register');
 $('login').onclick=()=>auth('/api/v1/auth/login');
 $('drop').onclick=()=>$('f').click();
 $('f').onchange=()=>$('fname').textContent=$('f').files[0]?.name||'';
+async function learn(ink,drug,btn){const r=await fetch('/api/v1/learn',{method:'POST',
+ headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
+ body:JSON.stringify({ink,drug})});
+ btn.textContent=r.ok?'اتعلمها ✅ '+drug:'خطأ';}
 const EDDB="https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx";
 $('go').onclick=async()=>{
  const file=$('f').files[0];
@@ -79,7 +83,7 @@ $('go').onclick=async()=>{
    <div class="item ${it.state==='ambiguous_abstain'?'amb':''}">
    <span class="raw">${it.raw}</span>
    <span class="badge">${it.state==='ambiguous_abstain'?'⚠️ غامض — اختر بنفسك':'مراجعة'}</span>
-   <div class="cand">${it.candidates.map(c=>`${c.name} <span class="score">(${c.score})</span>`).join(' • ')||'لا مرشحين'}</div>
+   <div class="cand">${it.candidates.map(c=>`<button class="ghost" style="padding:6px 12px;font-size:14px" onclick="learn('${it.raw.replace(/'/g,'')}','${c.name.replace(/'/g,'')}',this)">${c.name} <span class="score">(${c.score})</span> ✓</button>`).join(' ')||'لا مرشحين'}</div>
    ${it.candidates[0]?`<a target="_blank" href="${EDDB}#trade=${encodeURIComponent(it.candidates[0].name)}">تحقق على هيئة الدواء ↗</a>`:''}
    </div>`).join('');
  }catch(e){$('status').textContent='خطأ: '+e.message}
