@@ -730,6 +730,23 @@ class App:
             return 503, {"error": "no provider readings; set provider keys"}
         result = run_pipeline(image, readings,
                               index_path=self.config.name_index_path)
+        try:  # layer 3: enlarged re-read of ambiguous lines only
+            from .hard_line import reread_hard_lines
+            from .providers_env import read_crop
+            hard = reread_hard_lines(image, result["items"], read_crop,
+                                     consented_anonymized=True)
+            by_raw = {h["raw"]: h for h in hard["hard_lines"] if h.get("reread") == "done"}
+            for item in result["items"]:
+                h = by_raw.get(item["raw"])
+                if h:
+                    item["reread"] = {"raw": h.get("raw_transcription"),
+                                      "match": h.get("matched_candidate")}
+                    if h.get("matched_candidate"):
+                        item["candidates"] = sorted(
+                            item["candidates"],
+                            key=lambda c: c["name"] != h["matched_candidate"])
+        except Exception:
+            pass
         result["report"] = pharmacist_report(result)
         result["elapsed_s"] = round(_time.time() - t0, 2)
         result["cached"] = False
