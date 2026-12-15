@@ -966,7 +966,7 @@ def make_handler(app: App):
             parsed = urlparse(self.path)
             path, query = parsed.path, parse_qs(parsed.query)
             if path == "/":
-                return self._send(200, (WEB / "index.html").read_bytes(), "text/html; charset=utf-8")
+                return self._send(200, (WEB / "report.html").read_bytes(), "text/html; charset=utf-8")
             if path in ("/app.js", "/styles.css"):
                 f = WEB / path[1:]
                 ct = "text/javascript" if path.endswith(".js") else "text/css"
