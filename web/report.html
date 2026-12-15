@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PHARMA VISION AI — تقرير الصيدلي</title>
+<style>body{font-family:system-ui;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}
+.card{background:#1e293b;border-radius:14px;padding:16px;margin:12px 0}
+.amb{border:2px solid #f59e0b}.ok{border:2px solid #22c55e}
+button,input{font-size:16px;padding:10px;border-radius:10px}
+a{color:#38bdf8}.score{color:#94a3b8}</style></head><body>
+<h1>💊 PHARMA VISION AI</h1>
+<p>ارفع صورة روشتة (من غير اسم المريض) — التقرير للصيدلي، مفيش تأكيد تلقائي.</p>
+<input type="file" id="f" accept="image/*"><button id="go">اقرأ الروشتة</button>
+<div id="status"></div><div id="out"></div>
+<script>
+const EDDB="https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx";
+document.getElementById('go').onclick=async()=>{
+ const file=document.getElementById('f').files[0];
+ if(!file){alert('اختر صورة الأول');return}
+ document.getElementById('status').textContent='جاري القراءة من كل المصادر…';
+ const fd=new FormData();fd.append('image',file);
+ try{
+  const r=await fetch('/api/v1/ensemble-report',{method:'POST',body:fd});
+  const data=await r.json();
+  document.getElementById('status').textContent=
+   `خلص في ${data.elapsed_s}ث — مصادر: ${data.providers_used.join('، ')}`;
+  document.getElementById('out').innerHTML=data.items.map(it=>`
+   <div class="card ${it.state==='ambiguous_abstain'?'amb':'ok'}">
+   <b>${it.raw}</b> ${it.state==='ambiguous_abstain'?'⚠️ غامض — اختر بنفسك':'مراجعة'}<br>
+   ${it.candidates.map(c=>`${c.name} <span class="score">(${c.score})</span>`).join(' • ')||'لا مرشحين'}<br>
+   ${it.candidates[0]?`<a target="_blank" href="${EDDB}#trade=${encodeURIComponent(it.candidates[0].name)}">تحقق على هيئة الدواء</a>`:''}
+   </div>`).join('');
+ }catch(e){document.getElementById('status').textContent='حصل خطأ: '+e}
+};
+</script></body></html>
