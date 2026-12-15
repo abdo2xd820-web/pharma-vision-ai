@@ -1,0 +1,13 @@
+body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 1100px; padding: 0 1rem; }
+.badge { display: inline-block; background: #fff3cd; border: 1px solid #e0c36a; padding: .25rem .6rem; border-radius: .5rem; }
+label { display: block; margin: .5rem 0; }
+button { margin: .3rem .3rem .3rem 0; padding: .45rem .9rem; cursor: pointer; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+#rx-image { max-width: 100%; border: 1px solid #bbb; }
+.item { border: 1px solid #ccc; border-radius: .6rem; padding: .8rem; margin-bottom: 1rem; }
+.raw { background: #f4f4f4; padding: .5rem; border-radius: .4rem; }
+.candidate { border-left: 4px solid #888; padding: .4rem .6rem; margin: .4rem 0; }
+.cat { font-size: .8rem; font-weight: 700; text-transform: uppercase; }
+.unverified { color: #b45309; } .reference { color: #555; } .verified { color: #15803d; }
+.state { font-weight: 700; } .note { color: #555; }
+@media (max-width: 800px) { .split { grid-template-columns: 1fr; } }
