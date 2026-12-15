@@ -1057,7 +1057,7 @@ def make_handler(app: App):
     return Handler
 
 
-def serve(config: Config | None = None, host: str = "127.0.0.1", port: int = 8765):
+def serve(config: Config | None = None, host: str = "0.0.0.0", port: int = 8765):
     app = App(config or Config.from_env())
     app.start_retention_scheduler()
     server = ThreadingHTTPServer((host, port), make_handler(app))
