@@ -930,7 +930,7 @@ def make_handler(app: App):
             self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
             self.send_header("Content-Security-Policy",
                              "default-src 'self'; img-src 'self' blob:; "
-                             "script-src 'self'; style-src 'self'; frame-ancestors 'none'")
+                             "script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'")
             # No CORS headers: same-origin only by design.
             self.end_headers()
             self.wfile.write(body)
