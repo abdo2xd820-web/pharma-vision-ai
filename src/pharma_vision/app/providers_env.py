@@ -53,3 +53,19 @@ def fetch_readings(image: bytes) -> list:
             r=f.result()
             if r and r["lines"]: readings.append(r)
     return readings
+
+
+def read_crop(crop: bytes, prompt: str) -> str:
+    """One enlarged hard-line crop -> Gemini text (empty on failure)."""
+    key = os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")
+    if not key:
+        return ""
+    b64 = base64.b64encode(crop).decode()
+    msg = [{"role": "user", "content": [{"type": "text", "text": prompt},
+        {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}}]}]
+    try:
+        out = _call("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+                    key, {"model": "gemini-3.5-flash-lite", "messages": msg})
+        return out["choices"][0]["message"]["content"]
+    except Exception:
+        return ""
