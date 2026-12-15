@@ -8,17 +8,28 @@ button,input{font-size:16px;padding:10px;border-radius:10px}
 a{color:#38bdf8}.score{color:#94a3b8}</style></head><body>
 <h1>💊 PHARMA VISION AI</h1>
 <p>ارفع صورة روشتة (من غير اسم المريض) — التقرير للصيدلي، مفيش تأكيد تلقائي.</p>
+<div class="card"><b>تسجيل / دخول</b><br>
+<input id="email" placeholder="الإيميل" type="email">
+<input id="pass" placeholder="كلمة السر (10+)" type="password">
+<button id="reg">سجل</button><button id="login">ادخل</button>
+<div id="auth"></div></div>
 <input type="file" id="f" accept="image/*"><button id="go">اقرأ الروشتة</button>
 <div id="status"></div><div id="out"></div>
 <script>
+let TOKEN=localStorage.getItem('tok')||'';
+async function auth(path){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({email:email.value,password:pass.value,name:'صيدلي'})});const d=await r.json();
+ if(d.token){TOKEN=d.token;localStorage.setItem('tok',TOKEN);authEl.textContent='تمام، سجلت دخول ✅'}else if(r.ok){authEl.textContent='اتسجلت، دوس ادخل'}else authEl.textContent='غلط: '+(d.error||r.status)}
+const authEl=document.getElementById('auth');
+document.getElementById('reg').onclick=()=>auth('/api/v1/auth/register');
+document.getElementById('login').onclick=()=>auth('/api/v1/auth/login');
 const EDDB="https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx";
 document.getElementById('go').onclick=async()=>{
  const file=document.getElementById('f').files[0];
  if(!file){alert('اختر صورة الأول');return}
  document.getElementById('status').textContent='جاري القراءة من كل المصادر…';
- const fd=new FormData();fd.append('image',file);
+ const b64=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(file)});
  try{
-  const r=await fetch('/api/v1/ensemble-report',{method:'POST',body:fd});
+  const r=await fetch('/api/v1/ensemble-report',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({image_b64:b64})});
   const data=await r.json();
   document.getElementById('status').textContent=
    `خلص في ${data.elapsed_s}ث — مصادر: ${data.providers_used.join('، ')}`;
