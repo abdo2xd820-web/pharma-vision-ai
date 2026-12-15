@@ -2,7 +2,7 @@
 # Direct: Pillow (image decode/quality/masking), jsonschema (schema
 # validation). Transitive pins below for reproducible installs.
 Pillow==13.0.0
-jsonschema==4.23.0
+jsonschema==4.26.0
 attrs==26.1.0
 jsonschema-specifications==2025.9.1
 referencing==0.37.0
