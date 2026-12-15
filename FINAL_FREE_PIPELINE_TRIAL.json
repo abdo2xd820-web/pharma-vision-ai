@@ -1,0 +1,1706 @@
+{
+ "quality": {
+  "thresholds_version": "quality-thresholds-v1",
+  "verdict": "unusable",
+  "metrics": {
+   "width_px": 883,
+   "height_px": 672,
+   "blur_laplacian_variance": 640.5,
+   "brightness_mean": 184.6,
+   "contrast_std": 20.3,
+   "glare_pct": 0.0,
+   "ink_pct": 4.31,
+   "skew_degrees": -5.0
+  },
+  "issues": [
+   "low_resolution",
+   "skewed"
+  ],
+  "reasons": [
+   {
+    "code": "low_resolution",
+    "en": "Resolution too low — move closer and retake.",
+    "ar": "الدقة قليلة — قرّب الكاميرا وصوّر تاني."
+   },
+   {
+    "code": "skewed",
+    "en": "Image is tilted — align the prescription edges.",
+    "ar": "الصورة مايلة — ظبّط حواف الروشتة."
+   }
+  ],
+  "scope_note": "Technical image quality only; not handwriting readability."
+ },
+ "regions": [
+  {
+   "region_index": 1,
+   "bbox": {
+    "x": 0.0091,
+    "y": 0.0,
+    "w": 0.9626,
+    "h": 0.2485
+   },
+   "ink_pixels": 12878
+  },
+  {
+   "region_index": 2,
+   "bbox": {
+    "x": 0.0272,
+    "y": 0.25,
+    "w": 0.9672,
+    "h": 0.5893
+   },
+   "ink_pixels": 22460
+  },
+  {
+   "region_index": 3,
+   "bbox": {
+    "x": 0.8596,
+    "y": 0.933,
+    "w": 0.1382,
+    "h": 0.0655
+   },
+   "ink_pixels": 464
+  }
+ ],
+ "items": [
+  {
+   "raw": "comago tab",
+   "agreement": "consensus",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_70b849196118e4a5",
+     "rank": 1,
+     "name": "Mag-Tab",
+     "ingredient": null,
+     "category": "international_reference",
+     "category_label": "International reference name",
+     "source_id": "rxnorm_prescribable",
+     "verification_status": "reference_only",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "mag tab",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.8,
+      "matched_key": "mag tab",
+      "matched_key_type": "brand",
+      "sources": [
+       "rxnorm_prescribable"
+      ]
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.8
+    },
+    {
+     "candidate_id": "cand_ad95993a1aa42858",
+     "rank": 2,
+     "name": "Camago",
+     "ingredient": "Calcium Carbonate, Lactoferrin, Magnesium Citrate, Zinc, Vitamin D3, Vitamin C",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "camago",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "camago",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.667
+    },
+    {
+     "candidate_id": "cand_0626aa826ad30f9e",
+     "rank": 3,
+     "name": "Tercomagictam",
+     "ingredient": "Terconazole",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "tercomagictam",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.636,
+      "matched_key": "tercomagictam",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.636
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "sedel tab",
+   "agreement": "consensus",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_0f1817cf6ed24397",
+     "rank": 1,
+     "name": "Delta",
+     "ingredient": "Cetrimide Menthol, Iron, Folic Acid, Vitamin B6, Vitamin B12",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "delta",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.769,
+      "matched_key": "delta",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 3
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.769
+    },
+    {
+     "candidate_id": "cand_c8d87c44bb56e70b",
+     "rank": 2,
+     "name": "Deltaberry",
+     "ingredient": "Billberry Powdered Extract",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "deltaberry",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "deltaberry",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.667
+    },
+    {
+     "candidate_id": "cand_a7c782181cba6da1",
+     "rank": 3,
+     "name": "Delta D3",
+     "ingredient": null,
+     "category": "international_reference",
+     "category_label": "International reference name",
+     "source_id": "rxnorm_prescribable",
+     "verification_status": "reference_only",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "delta d3",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "delta d3",
+      "matched_key_type": "brand",
+      "sources": [
+       "rxnorm_prescribable"
+      ]
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.667
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "suprax cap",
+   "agreement": "consensus",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_e8f3a81af6bd95fa",
+     "rank": 1,
+     "name": "Suprax",
+     "ingredient": "Cefixime",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "suprax",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.8,
+      "matched_key": "suprax",
+      "matched_key_type": "brand",
+      "sources": [
+       "rxnorm_prescribable",
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 8
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.8
+    },
+    {
+     "candidate_id": "cand_ac1da05b1d900c01",
+     "rank": 2,
+     "name": "Suprax",
+     "ingredient": "Cefixime",
+     "category": "international_reference",
+     "category_label": "International reference name",
+     "source_id": "rxnorm_prescribable",
+     "verification_status": "reference_only",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "suprax",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.8,
+      "matched_key": "suprax",
+      "matched_key_type": "brand",
+      "sources": [
+       "rxnorm_prescribable",
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 8
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.8
+    },
+    {
+     "candidate_id": "cand_be8b2d3cbc50cb9c",
+     "rank": 3,
+     "name": "Supraviran",
+     "ingredient": "Acyclovir",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "supraviran",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.632,
+      "matched_key": "supraviran",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.632
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "rowachol cap",
+   "agreement": "consensus",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_41b5e0a903a27ea7",
+     "rank": 1,
+     "name": "Rowachol",
+     "ingredient": "Alpha Pinene, Beta Pinene, Borneol, Camphene, Cineol, Menthol, Menthone",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "rowachol",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.842,
+      "matched_key": "rowachol",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.842
+    },
+    {
+     "candidate_id": "cand_badf1e56c5ec5687",
+     "rank": 2,
+     "name": "Broncholase",
+     "ingredient": "Codeine, Diphenhydramine, Ammonium Chloride, Chlorpheniramine Maleate, Ipeca Tincture",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "broncholase",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.636,
+      "matched_key": "broncholase",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 4
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.636
+    },
+    {
+     "candidate_id": "cand_7ca79d9be7576bca",
+     "rank": 3,
+     "name": "Ursochol",
+     "ingredient": "Ursodeoxycholic Acid",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "ursochol",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.632,
+      "matched_key": "ursochol",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 4
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.632
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "caldin c",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_bd5ac0464665f543",
+     "rank": 1,
+     "name": "Caldin C",
+     "ingredient": "Calcium, Magnesium, Vitamin D3, Vitamin C",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "caldin c",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 1.0,
+      "matched_key": "caldin c",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 1.0
+    },
+    {
+     "candidate_id": "cand_f037e2e779082144",
+     "rank": 2,
+     "name": "Caldin Ck",
+     "ingredient": "Calcium, Vitamin D3, Vitamin C, Vitamin K2",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "caldin ck",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.933,
+      "matched_key": "caldin ck",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.933
+    },
+    {
+     "candidate_id": "cand_4b2b328d7cb37b55",
+     "rank": 3,
+     "name": "Caldin",
+     "ingredient": "Calcium, Magnesium, Vitamin D3, Vitamin C, Vitamin K2, Calcium Carbonate, Magnesium Carbonate, Zinc",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "caldin",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.923,
+      "matched_key": "caldin",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 3
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.923
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "aleka",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_26ff73df9c32e1f0",
+     "rank": 1,
+     "name": "Aleksa",
+     "ingredient": null,
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "aleksa",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.909,
+      "matched_key": "aleksa",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.909
+    },
+    {
+     "candidate_id": "cand_561a15a30295de07",
+     "rank": 2,
+     "name": "Haireka",
+     "ingredient": "Caffeine -Saw Palmetto -Rosemary - Aloe Vera - Biotin -Vitamin C -Keratin -Jojoba -Lavender -Olive Oil - Almond Oil - Thyme - Panthenol",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "haireka",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "haireka",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.667
+    },
+    {
+     "candidate_id": "cand_dbf87c219848a430",
+     "rank": 3,
+     "name": "Kale)",
+     "ingredient": "Ascorbic Acid, Asparagus, Beef Liver, Beet, Biotin, Broccoli, Broccoli Sprout, Cabbage, Carrot, Cauliflower, Celery, Chickpea, Cholecalciferol, Corn, Corticotropin, Cucumber, Ferrous Fumarate, Garlic, Histamine Dihydrochloride, Kale, Lentil, Lettuce, Levomefolate Calcium, Lima Bean, Methylcobalamin,",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "kale",
+     "matched_key_type": "active_ingredient",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "kale",
+      "matched_key_type": "active_ingredient",
+      "ingredient_match_only": true,
+      "requires_pharmacist_review": true,
+      "related_brands": [
+       "Boostervite",
+       "Vegetable Mix 1018",
+       "Kidzvitone"
+      ],
+      "sources": [
+       "openfda_ndc",
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.667
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "pronothin plus cap",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "ambiguous_abstain",
+   "candidates": [
+    {
+     "candidate_id": "cand_11572dfae5ba5120",
+     "rank": 1,
+     "name": "Pravotin Plus",
+     "ingredient": "Lactoferrin",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "pravotin plus",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.714,
+      "matched_key": "pravotin plus",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.714
+    },
+    {
+     "candidate_id": "cand_e39b48673c23f3b1",
+     "rank": 2,
+     "name": "Pronto Plus",
+     "ingredient": "Caffeine, Paracetamol(Acetaminophen)",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "pronto plus",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.692,
+      "matched_key": "pronto plus",
+      "matched_key_type": "brand",
+      "sources": [
+       "rxnorm_prescribable",
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.692
+    },
+    {
+     "candidate_id": "cand_710a4f98084e4885",
+     "rank": 3,
+     "name": "Pronto Plus",
+     "ingredient": "Caffeine, Paracetamol(Acetaminophen)",
+     "category": "international_reference",
+     "category_label": "International reference name",
+     "source_id": "rxnorm_prescribable",
+     "verification_status": "reference_only",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "pronto plus",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.692,
+      "matched_key": "pronto plus",
+      "matched_key_type": "brand",
+      "sources": [
+       "rxnorm_prescribable",
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.692
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "spirit conego cap",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_d5e04ccfc662c867",
+     "rank": 1,
+     "name": "Spiritomega",
+     "ingredient": "Omega-3 Fish Oil, Vitamin E",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "spiritomega",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.769,
+      "matched_key": "spiritomega",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.769
+    },
+    {
+     "candidate_id": "cand_9190436b7dc2d078",
+     "rank": 2,
+     "name": "Aspirina Caplets",
+     "ingredient": "Aspirin",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "aspirina caplets",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.6,
+      "matched_key": "aspirina caplets",
+      "matched_key_type": "brand",
+      "sources": [
+       "openfda_ndc"
+      ]
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.6
+    },
+    {
+     "candidate_id": "cand_40149a89c3bde741",
+     "rank": 3,
+     "name": "busPIRone HCl",
+     "ingredient": "Buspirone Hydrochloride",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "buspirone hcl",
+     "matched_key_type": "generic",
+     "evidence": {
+      "name_similarity": 0.593,
+      "matched_key": "buspirone hcl",
+      "matched_key_type": "generic",
+      "sources": [
+       "openfda_ndc"
+      ]
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.593
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "condiche sup",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "ambiguous_abstain",
+   "candidates": [
+    {
+     "candidate_id": "cand_0ca8a1fcda09fec7",
+     "rank": 1,
+     "name": "Prodichef",
+     "ingredient": "Probiotic, Vitamin D3",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "prodichef",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.6,
+      "matched_key": "prodichef",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.6
+    },
+    {
+     "candidate_id": "cand_bac4888da51f81c4",
+     "rank": 2,
+     "name": "Opichestal",
+     "ingredient": "Salbutamol",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "opichestal",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.571,
+      "matched_key": "opichestal",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.571
+    },
+    {
+     "candidate_id": "cand_8b8635f1ae95fadc",
+     "rank": 3,
+     "name": "CONDITIONER",
+     "ingredient": "Allium Cepa Whole, Argania Spinosa Kernel Oil, Biotin, Caffeine, Panthenol, Rosmarinus Officinalis (Rosemary) Leaf Oil, Squalane",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "conditioner",
+     "matched_key_type": "generic",
+     "evidence": {
+      "name_similarity": 0.545,
+      "matched_key": "conditioner",
+      "matched_key_type": "generic",
+      "sources": [
+       "openfda_ndc"
+      ]
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.545
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "calgry tab",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_0391f791b9fd8f4c",
+     "rank": 1,
+     "name": "ERY-TAB",
+     "ingredient": "Erythromycin",
+     "category": "international_reference",
+     "category_label": "International reference name",
+     "source_id": "rxnorm_prescribable",
+     "verification_status": "reference_only",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "ery tab",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "ery tab",
+      "matched_key_type": "brand",
+      "sources": [
+       "openfda_ndc",
+       "rxnorm_prescribable"
+      ]
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.667
+    },
+    {
+     "candidate_id": "cand_13ec376a3ed9ce0a",
+     "rank": 2,
+     "name": "ERY-TAB",
+     "ingredient": "Erythromycin",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "ery tab",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "ery tab",
+      "matched_key_type": "brand",
+      "sources": [
+       "openfda_ndc",
+       "rxnorm_prescribable"
+      ]
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.667
+    },
+    {
+     "candidate_id": "cand_e58646e6f62855ec",
+     "rank": 3,
+     "name": "Baryta Bromata",
+     "ingredient": "Barium Bromide",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "baryta bromata",
+     "matched_key_type": "generic",
+     "evidence": {
+      "name_similarity": 0.545,
+      "matched_key": "baryta bromata",
+      "matched_key_type": "generic",
+      "sources": [
+       "openfda_ndc"
+      ]
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.545
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "celdin cap",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_bd5ac0464665f543",
+     "rank": 1,
+     "name": "Caldin C",
+     "ingredient": "Calcium, Magnesium, Vitamin D3, Vitamin C",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "caldin c",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.75,
+      "matched_key": "caldin c",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.75
+    },
+    {
+     "candidate_id": "cand_f037e2e779082144",
+     "rank": 2,
+     "name": "Caldin Ck",
+     "ingredient": "Calcium, Vitamin D3, Vitamin C, Vitamin K2",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "caldin ck",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.706,
+      "matched_key": "caldin ck",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.706
+    },
+    {
+     "candidate_id": "cand_bbb030c238940351",
+     "rank": 3,
+     "name": "Caldin Zinc Oral Susp",
+     "ingredient": "Calcium Carbonate, Magnesium Carbonate, Vitamin D3, Zinc",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "caldin zinc oral susp",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.593,
+      "matched_key": "caldin zinc oral susp",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.593
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "aleka tab",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "ambiguous_abstain",
+   "candidates": [
+    {
+     "candidate_id": "cand_26ff73df9c32e1f0",
+     "rank": 1,
+     "name": "Aleksa",
+     "ingredient": null,
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "aleksa",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.714,
+      "matched_key": "aleksa",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.714
+    },
+    {
+     "candidate_id": "cand_76eda5238d71e994",
+     "rank": 2,
+     "name": "Eskata",
+     "ingredient": null,
+     "category": "international_reference",
+     "category_label": "International reference name",
+     "source_id": "rxnorm_prescribable",
+     "verification_status": "reference_only",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "eskata",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.714,
+      "matched_key": "eskata",
+      "matched_key_type": "brand",
+      "sources": [
+       "rxnorm_prescribable"
+      ]
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.714
+    },
+    {
+     "candidate_id": "cand_522aa8d76c00312f",
+     "rank": 3,
+     "name": "Kata",
+     "ingredient": "Calcium, Magnisium, Vit D, Zinc, Cu, Mn, Bor, Se",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "kata",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "kata",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.667
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "pravothin plus cap",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_11572dfae5ba5120",
+     "rank": 1,
+     "name": "Pravotin Plus",
+     "ingredient": "Lactoferrin",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "pravotin plus",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.857,
+      "matched_key": "pravotin plus",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.857
+    },
+    {
+     "candidate_id": "cand_1b3dc5a495118b32",
+     "rank": 2,
+     "name": "Pravotin",
+     "ingredient": "Lactoferrin",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "pravotin",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "pravotin",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 5
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.667
+    },
+    {
+     "candidate_id": "cand_410d4633430da864",
+     "rank": 3,
+     "name": "Travonorm Plus",
+     "ingredient": "Timolol, Travoprost",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "travonorm plus",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.621,
+      "matched_key": "travonorm plus",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.621
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "spirit coness cap",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "ambiguous_abstain",
+   "candidates": [
+    {
+     "candidate_id": "cand_25fb929cc277a961",
+     "rank": 1,
+     "name": "SILICONE SCAR",
+     "ingredient": "Allantoin, Asiaticoside, Dimethicone, Unspecified, Tocopherol",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "silicone scar",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.741,
+      "matched_key": "silicone scar",
+      "matched_key_type": "brand",
+      "sources": [
+       "openfda_ndc"
+      ]
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.741
+    },
+    {
+     "candidate_id": "cand_d5e04ccfc662c867",
+     "rank": 2,
+     "name": "Spiritomega",
+     "ingredient": "Omega-3 Fish Oil, Vitamin E",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "spiritomega",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.692,
+      "matched_key": "spiritomega",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.692
+    },
+    {
+     "candidate_id": "cand_fb0e6348ce7bb5c7",
+     "rank": 3,
+     "name": "SILICONE SCAR Cream",
+     "ingredient": "Allantoin, Ascorbic Acid, Dimethicone, Panthenol, Tocopherol",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "silicone scar cream",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.625,
+      "matched_key": "silicone scar cream",
+      "matched_key_type": "brand",
+      "sources": [
+       "openfda_ndc"
+      ]
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.625
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "condicue sup",
+   "agreement": "single_source",
+   "providers": [
+    "gemini_free"
+   ],
+   "state": "ambiguous_abstain",
+   "candidates": [
+    {
+     "candidate_id": "cand_e44ac42bba802271",
+     "rank": 1,
+     "name": "Candicure",
+     "ingredient": "Isoconazole Nitrate",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "candicure",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.7,
+      "matched_key": "candicure",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 4
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.7
+    },
+    {
+     "candidate_id": "cand_a1ef5cc070a2761e",
+     "rank": 2,
+     "name": "Candicure-D",
+     "ingredient": "Diflucortolone Valerate, Isoconazole Nitrate",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "candicure d",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "candicure d",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.667
+    },
+    {
+     "candidate_id": "cand_5e7db2f2dd6feec2",
+     "rank": 3,
+     "name": "Des Up",
+     "ingredient": "Ginkgo Biloba, L-Arginine, Ginger, Oak Bark Extract, Panthenol, Gel Base",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "des up",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.625,
+      "matched_key": "des up",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 1
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.625
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "alela",
+   "agreement": "single_source",
+   "providers": [
+    "ocr_space_free"
+   ],
+   "state": "ambiguous_abstain",
+   "candidates": [
+    {
+     "candidate_id": "cand_21a36f60a53ee809",
+     "rank": 1,
+     "name": "Calendula",
+     "ingredient": "Calendula Officinalis Flower, Calendula Officinalis Flowering Top, Juniper Berry Oil, Micronized Zinc Oxide, Panthenol, Olive Oil, Vitamins(D, E, B5, A), Cucumis Sativus, Cod Liver Oil, Green Tea, Chamomile, Aloe Vera, Jojoba Oil, Shea Butter, Calendula, Ginseng Ext., Ginkgo Biloba Ext., Grape Seed ",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "calendula",
+     "matched_key_type": "generic",
+     "evidence": {
+      "name_similarity": 0.714,
+      "matched_key": "calendula",
+      "matched_key_type": "generic",
+      "sources": [
+       "openfda_ndc",
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 53
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.714
+    },
+    {
+     "candidate_id": "cand_a31d368c3c6a45a7",
+     "rank": 2,
+     "name": "Calendula",
+     "ingredient": "Calendula Officinalis Flower, Calendula Officinalis Flowering Top, Juniper Berry Oil, Micronized Zinc Oxide, Panthenol, Olive Oil, Vitamins(D, E, B5, A), Cucumis Sativus, Cod Liver Oil, Green Tea, Chamomile, Aloe Vera, Jojoba Oil, Shea Butter, Calendula, Ginseng Ext., Ginkgo Biloba Ext., Grape Seed ",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "calendula",
+     "matched_key_type": "generic",
+     "evidence": {
+      "name_similarity": 0.714,
+      "matched_key": "calendula",
+      "matched_key_type": "generic",
+      "sources": [
+       "openfda_ndc",
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 53
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.714
+    },
+    {
+     "candidate_id": "cand_dbf87c219848a430",
+     "rank": 3,
+     "name": "Kale)",
+     "ingredient": "Ascorbic Acid, Asparagus, Beef Liver, Beet, Biotin, Broccoli, Broccoli Sprout, Cabbage, Carrot, Cauliflower, Celery, Chickpea, Cholecalciferol, Corn, Corticotropin, Cucumber, Ferrous Fumarate, Garlic, Histamine Dihydrochloride, Kale, Lentil, Lettuce, Levomefolate Calcium, Lima Bean, Methylcobalamin,",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "kale",
+     "matched_key_type": "active_ingredient",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "kale",
+      "matched_key_type": "active_ingredient",
+      "ingredient_match_only": true,
+      "requires_pharmacist_review": true,
+      "related_brands": [
+       "Boostervite",
+       "Vegetable Mix 1018",
+       "Kidzvitone"
+      ],
+      "sources": [
+       "openfda_ndc",
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.667
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "sedel",
+   "agreement": "single_source",
+   "providers": [
+    "ocr_space_free"
+   ],
+   "state": "ambiguous_abstain",
+   "candidates": [
+    {
+     "candidate_id": "cand_53b002175dd5fcca",
+     "rank": 1,
+     "name": "SEDLAV",
+     "ingredient": "Isopropyl Alcohol",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "sedlav",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.727,
+      "matched_key": "sedlav",
+      "matched_key_type": "brand",
+      "sources": [
+       "openfda_ndc"
+      ]
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.727
+    },
+    {
+     "candidate_id": "cand_aad346f05363625e",
+     "rank": 2,
+     "name": "Seda",
+     "ingredient": "Vitamin D",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "seda",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "seda",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.667
+    },
+    {
+     "candidate_id": "cand_992745ec0e5d8029",
+     "rank": 3,
+     "name": "Sedalac",
+     "ingredient": "Lactulose",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "sedalac",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "sedalac",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 4
+     },
+     "state": "ambiguous_abstain",
+     "confirmed": false,
+     "score": 0.667
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  },
+  {
+   "raw": "rowdtesca",
+   "agreement": "single_source",
+   "providers": [
+    "ocr_space_free"
+   ],
+   "state": "requires_pharmacist_review",
+   "candidates": [
+    {
+     "candidate_id": "cand_a4c0f12a241ce249",
+     "rank": 1,
+     "name": "Ordesca",
+     "ingredient": "Desloratadine",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "ordesca",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.75,
+      "matched_key": "ordesca",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 4
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.75
+    },
+    {
+     "candidate_id": "cand_6fb6c96792eafc46",
+     "rank": 2,
+     "name": "Descar",
+     "ingredient": "Silicon",
+     "category": "egyptian_unverified",
+     "category_label": "Unverified Egyptian catalog entry",
+     "source_id": "drugeye_egypt",
+     "verification_status": "unverified",
+     "jurisdiction": null,
+     "lasa_of": null,
+     "matched_key": "descar",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.667,
+      "matched_key": "descar",
+      "matched_key_type": "brand",
+      "sources": [
+       "drugeye_egypt"
+      ],
+      "egyptian_product_count": 2
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.667
+    },
+    {
+     "candidate_id": "cand_34a76dc31fdfdd1a",
+     "rank": 3,
+     "name": "Aluroderm Scar",
+     "ingredient": "Allantoin",
+     "category": "us_fda_labeling",
+     "category_label": "US FDA labeling reference (United States)",
+     "source_id": "openfda_ndc",
+     "verification_status": "reference_only",
+     "jurisdiction": "United States",
+     "lasa_of": null,
+     "matched_key": "aluroderm scar",
+     "matched_key_type": "brand",
+     "evidence": {
+      "name_similarity": 0.636,
+      "matched_key": "aluroderm scar",
+      "matched_key_type": "brand",
+      "sources": [
+       "openfda_ndc"
+      ]
+     },
+     "state": "requires_pharmacist_review",
+     "confirmed": false,
+     "score": 0.636
+    }
+   ],
+   "confirmed": false,
+   "requires_pharmacist_review": true
+  }
+ ],
+ "providers_used": [
+  "gemini_free",
+  "gemini_free",
+  "ocr_space_free"
+ ],
+ "providers_refused": [],
+ "total_cost_usd": 0,
+ "scope_note": "Free-tier ensemble; no candidate confirmed; pharmacist review required."
+}
