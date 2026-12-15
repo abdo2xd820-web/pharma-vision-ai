@@ -1,0 +1,1069 @@
+"""Phase 2.0 backend: stdlib HTTP API, versioned under /api/v1.
+
+Restrictions enforced here (not just documented):
+- synthetic prescriptions only; real uploads rejected by the privacy gate
+- no external AI provider; deterministic mock only; $0 cost
+- images private, short-lived signed URLs, per-user isolation, full audit
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import secrets
+import sqlite3
+import threading
+import time
+import uuid
+from contextlib import contextmanager
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+from ..db import apply_migrations
+from .config import Config
+from .masking import MaskingUnavailable, apply_masks
+from .mock_provider import MockRecognitionProvider
+from .quality import assess_quality, make_variants, validate_decodable
+from .regions import detect_regions
+from .retrieval import retrieve
+from .security import (can, hash_password, new_session_token, sign_image_url,
+                       verify_image_signature, verify_password)
+from .storage import ImageValidationError, PrivateStorage
+
+ROOT = Path(__file__).resolve().parents[3]
+WEB = ROOT / "web"
+MIGRATIONS = ROOT / "db" / "migrations"
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _iso(dt: datetime) -> str:
+    return dt.isoformat()
+
+
+class App:
+    def __init__(self, config: Config):
+        self.config = config
+        self.storage = PrivateStorage(config.storage_dir)
+        self.provider = MockRecognitionProvider()
+        Path(config.db_path).parent.mkdir(parents=True, exist_ok=True)
+        apply_migrations(config.db_path, str(MIGRATIONS))
+        self.recover_deletion_jobs()
+
+    @contextmanager
+    def db(self):
+        """Deterministically closed connection; commit on success,
+        rollback on exception (sqlite3 connection context semantics)."""
+        conn = sqlite3.connect(self.config.db_path)
+        try:
+            conn.row_factory = sqlite3.Row
+            conn.execute("PRAGMA foreign_keys = ON")
+            conn.execute("PRAGMA journal_mode = WAL")
+            conn.execute("PRAGMA busy_timeout = 5000")
+            with conn:  # transaction: commit / rollback
+                yield conn
+        finally:
+            conn.close()
+
+    # -- users / auth -----------------------------------------------------
+    def create_user(self, email: str, password: str, role: str, name: str = "") -> str:
+        user_id = "usr_" + uuid.uuid4().hex[:16]
+        with self.db() as conn:
+            conn.execute(
+                "INSERT INTO users(user_id, role, display_name, email, password_hash) "
+                "VALUES (?,?,?,?,?)",
+                (user_id, role, name, email.lower(), hash_password(password)))
+        return user_id
+
+    # M5/M3: progressive login rate limiting. Primary key is
+    # (account, IP) so attackers cannot indefinitely lock out the
+    # legitimate owner from another IP; a separate IP-wide limit
+    # slows distributed credential stuffing from one source. Only the
+    # direct peer IP is used — forwarded headers are never trusted
+    # (no trusted-proxy configuration exists yet).
+    LOGIN_WINDOW_SECONDS = 900
+    LOGIN_MAX_FAILURES = 5        # per (account, IP)
+    LOGIN_IP_MAX_FAILURES = int(__import__("os").environ.get(
+        "PHARMA_LOGIN_IP_MAX_FAILURES", "20"))  # per IP, configurable
+
+    def _lockout_for(self, conn, where: str, params: tuple, threshold: int) -> int:
+        since = _iso(_now() - timedelta(seconds=self.LOGIN_WINDOW_SECONDS))
+        row = conn.execute(
+            f"SELECT COUNT(*) AS fails, MAX(created_at) AS last FROM login_attempts "
+            f"WHERE {where} AND success=0 AND created_at>?", (*params, since)).fetchone()
+        fails = row["fails"] or 0
+        if fails < threshold:
+            return 0
+        lock_seconds = min(self.LOGIN_WINDOW_SECONDS,
+                           60 * (2 ** (fails - threshold)))
+        last = datetime.fromisoformat(row["last"]) if row["last"] else _now()
+        return max(0, int(lock_seconds - (_now() - last).total_seconds()))
+
+    def _login_lockout(self, conn, email: str, ip: str | None) -> int:
+        pair = self._lockout_for(conn, "email=? AND ip IS ?",
+                                 (email.lower(), ip), self.LOGIN_MAX_FAILURES)
+        ip_wide = self._lockout_for(conn, "ip IS ?", (ip,),
+                                    self.LOGIN_IP_MAX_FAILURES) if ip else 0
+        return max(pair, ip_wide)
+
+    def register(self, payload: dict) -> tuple[int, dict]:
+        """Self-registration: pharmacist role, validated, audited.
+        Subscriptions come later; launch is free with in-app support."""
+        import re as _re
+        email = str(payload.get("email", "")).strip().lower()
+        password = str(payload.get("password", ""))
+        name = str(payload.get("name", "")).strip()[:80]
+        if not _re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", email):
+            return 400, {"error": "invalid email"}
+        if len(password) < 10:
+            return 400, {"error": "password too short (min 10)"}
+        with self.db() as conn:
+            exists = conn.execute(
+                "SELECT 1 FROM users WHERE email=?", (email,)).fetchone()
+            if exists:
+                return 409, {"error": "email already registered"}
+        user_id = self.create_user(email, password, "pharmacist", name)
+        with self.db() as conn:
+            self._audit(conn, user_id, "user.registered", "user", user_id, {})
+        return 201, {"user_id": user_id, "role": "pharmacist",
+                     "plan": "free", "support": "in-app"}
+
+    def support_ticket(self, user, payload: dict) -> tuple[int, dict]:
+        subject = str(payload.get("subject", "")).strip()[:120]
+        message = str(payload.get("message", "")).strip()[:4000]
+        if not subject or not message:
+            return 400, {"error": "subject and message required"}
+        ticket_id = "tkt_" + uuid.uuid4().hex[:16]
+        with self.db() as conn:
+            conn.execute(
+                "INSERT INTO support_tickets(ticket_id,user_id,subject,message) "
+                "VALUES (?,?,?,?)",
+                (ticket_id, user["user_id"], subject, message))
+            self._audit(conn, user["user_id"], "support.ticket", "ticket",
+                        ticket_id, {})
+        return 201, {"ticket_id": ticket_id, "status": "open"}
+
+    def login(self, email: str, password: str, ip: str | None = None) -> tuple[int, dict]:
+        with self.db() as conn:
+            locked = self._login_lockout(conn, email, ip)
+            if locked > 0:
+                self._audit(conn, None, "auth.login.locked", "user", email.lower(),
+                            {"retry_after_seconds": locked, "ip": ip})
+                return 429, {"error": "too many failed attempts",
+                             "retry_after_seconds": locked}
+            row = conn.execute("SELECT * FROM users WHERE email=? AND is_active=1",
+                               (email.lower(),)).fetchone()
+            ok = bool(row) and verify_password(password, row["password_hash"])
+            conn.execute("INSERT INTO login_attempts(attempt_id,email,ip,success,created_at) "
+                         "VALUES (?,?,?,?,?)",
+                         ("att_" + uuid.uuid4().hex[:16], email.lower(), ip,
+                          1 if ok else 0, _iso(_now())))
+            if not ok:
+                self._audit(conn, None, "auth.login.failed", "user", email.lower(),
+                            {"ip": ip})
+                return 401, {"error": "invalid credentials"}
+            # Successful login clears the failure window for this account.
+            conn.execute("DELETE FROM login_attempts WHERE email=? AND ip IS ? AND success=0",
+                         (email.lower(), ip))
+            token, token_hash = new_session_token()
+            expires = _now() + timedelta(seconds=self.config.session_ttl_seconds)
+            conn.execute("INSERT INTO sessions(session_id,user_id,token_hash,expires_at) "
+                         "VALUES (?,?,?,?)",
+                         ("ses_" + uuid.uuid4().hex[:16], row["user_id"], token_hash, _iso(expires)))
+            self._audit(conn, row["user_id"], "auth.login", "user", row["user_id"],
+                        {"ip": ip})
+            return 200, {"token": token, "user": self._public_user(row)}
+
+    def logout(self, token: str | None) -> tuple[int, dict]:
+        if not token:
+            return 401, {"error": "unauthorized"}
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+        with self.db() as conn:
+            row = conn.execute("SELECT user_id FROM sessions WHERE token_hash=?",
+                               (token_hash,)).fetchone()
+            if not row:
+                return 401, {"error": "unauthorized"}
+            conn.execute("UPDATE sessions SET revoked_at=? WHERE token_hash=?",
+                         (_iso(_now()), token_hash))
+            self._audit(conn, row["user_id"], "auth.logout", "user", row["user_id"])
+        return 200, {"ok": True, "session_revoked": True}
+
+    def authenticate(self, token: str | None) -> sqlite3.Row | None:
+        if not token:
+            return None
+        token_hash = hashlib.sha256(token.encode()).hexdigest()
+        with self.db() as conn:
+            row = conn.execute(
+                "SELECT u.* FROM sessions s JOIN users u ON u.user_id=s.user_id "
+                "WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>? "
+                "AND u.is_active=1", (token_hash, _iso(_now()))).fetchone()
+            return row
+
+    @staticmethod
+    def _public_user(row) -> dict:
+        return {"user_id": row["user_id"], "email": row["email"],
+                "role": row["role"], "display_name": row["display_name"]}
+
+    @staticmethod
+    def _audit(conn, actor_id, action, entity, entity_id, details=None):
+        conn.execute(
+            "INSERT INTO audit_log(audit_id,actor_id,action,entity,entity_id,details_json) "
+            "VALUES (?,?,?,?,?,?)",
+            ("aud_" + uuid.uuid4().hex[:16], actor_id, action, entity, entity_id,
+             json.dumps(details or {})))
+
+    # -- prescriptions ----------------------------------------------------
+    def _visible(self, user, owner_id: str) -> bool:
+        return user["user_id"] == owner_id or can(user["role"], "read_all")
+
+
+    def _validate_upload_bytes(self, data: bytes, content_type: str) -> str | None:
+        """Same protections for initial + replacement uploads: size,
+        header, dimension and pixel limits BEFORE full decoding."""
+        if len(data) > self.config.max_image_bytes:
+            return "image exceeds size limit"
+        try:
+            from .storage import image_dimensions
+            dims = image_dimensions(data, content_type)
+        except Exception:
+            return "malformed or unreadable image header"
+        if (dims[0] > self.config.max_image_dimension
+                or dims[1] > self.config.max_image_dimension
+                or dims[0] * dims[1] > self.config.max_image_pixels):
+            return f"image dimensions {dims} exceed limits"
+        try:
+            validate_decodable(data)
+        except Exception:
+            return "image failed full decode validation"
+        return None
+
+    def upload(self, user, payload: dict) -> tuple[int, dict]:
+        if not can(user["role"], "upload"):
+            return 403, {"error": "forbidden"}
+        consent = payload.get("consent_basis", "synthetic")
+        if self.config.synthetic_only and consent != "synthetic":
+            return 403, {"error": "privacy_gate",
+                         "detail": "Phase 2.0 accepts synthetic prescriptions only. "
+                                   "Real prescriptions require approved privacy gate, "
+                                   "consent and provider terms."}
+        if self.config.external_providers_enabled:
+            return 500, {"error": "external providers must stay disabled in Phase 2.0"}
+        try:
+            data = base64.b64decode(payload.get("image_base64", ""), validate=True)
+        except Exception:
+            return 400, {"error": "image_base64 must be valid base64"}
+        content_type = payload.get("content_type", "")
+        error = self._validate_upload_bytes(data, content_type)
+        if error:
+            return 400, {"error": error}
+        try:
+            stored = self.storage.put(data, content_type, self.config.max_image_bytes,
+                                      self.config.max_image_dimension,
+                                      self.config.max_image_pixels)
+        except ImageValidationError as exc:
+            return 400, {"error": str(exc)}
+        prescription_id = "rx_" + uuid.uuid4().hex[:16]
+        image_id = "img_" + uuid.uuid4().hex[:16]
+        delete_after = _iso(_now() + timedelta(days=self.config.retention_days))
+        with self.db() as conn:
+            conn.execute(
+                "INSERT INTO prescriptions(prescription_id,uploaded_by,image_sha256,storage_uri,"
+                "consent_basis,deidentified,status,retention_delete_after) VALUES (?,?,?,?,?,0,?,?)",
+                (prescription_id, user["user_id"], stored["sha256"], stored["storage_key"],
+                 "synthetic", "uploaded", delete_after))
+            conn.execute(
+                "INSERT INTO prescription_images(image_id,prescription_id,storage_key,content_type,"
+                "byte_size,sha256,exif_removed,synthetic) VALUES (?,?,?,?,?,?,?,1)",
+                (image_id, prescription_id, stored["storage_key"], content_type,
+                 stored["byte_size"], stored["sha256"], stored["exif_removed"]))
+            conn.execute("UPDATE prescriptions SET current_image_id=? WHERE prescription_id=?",
+                         (image_id, prescription_id))
+            self._audit(conn, user["user_id"], "prescription.upload", "prescription",
+                        prescription_id, {"synthetic": True, "exif_removed": True})
+        return 201, {"prescription_id": prescription_id, "image_id": image_id,
+                     "status": "uploaded", "synthetic": True,
+                     "retention_delete_after": delete_after}
+
+    def get_prescription(self, user, prescription_id: str) -> tuple[int, dict]:
+        with self.db() as conn:
+            row = conn.execute("SELECT * FROM prescriptions WHERE prescription_id=?",
+                               (prescription_id,)).fetchone()
+            if not row or row["status"] == "deleted" or not self._visible(user, row["uploaded_by"]):
+                return 404, {"error": "not found"}
+            image = conn.execute(
+                "SELECT image_id,content_type,byte_size,exif_removed,synthetic "
+                "FROM prescription_images WHERE prescription_id=? AND deleted_at IS NULL",
+                (prescription_id,)).fetchone()
+            analysis = conn.execute(
+                "SELECT result_json,total_cost_usd,created_at FROM analyses "
+                "WHERE prescription_id=? ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                (prescription_id,)).fetchone()
+            masks = conn.execute(
+                "SELECT m.mask_id,m.x,m.y,m.w,m.h,m.label FROM image_masks m "
+                "JOIN prescription_images i ON i.image_id=m.image_id "
+                "WHERE i.prescription_id=?", (prescription_id,)).fetchall()
+        return 200, {
+            "prescription_id": prescription_id, "status": row["status"],
+            "consent_basis": row["consent_basis"], "synthetic": True,
+            "retention_delete_after": row["retention_delete_after"],
+            "image": dict(image) if image else None,
+            "masks": [dict(m) for m in masks],
+            "analysis": json.loads(analysis["result_json"]) if analysis else None,
+        }
+
+    def list_prescriptions(self, user) -> tuple[int, dict]:
+        with self.db() as conn:
+            if can(user["role"], "read_all"):
+                rows = conn.execute(
+                    "SELECT prescription_id,status,uploaded_by,created_at FROM prescriptions "
+                    "WHERE status<>'deleted' ORDER BY created_at DESC").fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT prescription_id,status,uploaded_by,created_at FROM prescriptions "
+                    "WHERE status<>'deleted' AND uploaded_by=? ORDER BY created_at DESC",
+                    (user["user_id"],)).fetchall()
+        return 200, {"prescriptions": [dict(r) for r in rows]}
+
+
+
+    def _is_deleting(self, conn, prescription_id: str) -> bool:
+        row = conn.execute("SELECT status FROM prescriptions WHERE prescription_id=?",
+                           (prescription_id,)).fetchone()
+        if not row or row["status"] in ("deleted", "deleting"):
+            return True
+        pending = conn.execute(
+            "SELECT COUNT(*) FROM deletion_jobs WHERE prescription_id=? "
+            "AND state IN ('pending','failed')", (prescription_id,)).fetchone()[0]
+        return pending > 0
+
+    def _current_image(self, conn, prescription_id: str):
+        row = conn.execute(
+            "SELECT i.* FROM prescriptions p JOIN prescription_images i "
+            "ON i.image_id=p.current_image_id "
+            "WHERE p.prescription_id=? AND i.deleted_at IS NULL",
+            (prescription_id,)).fetchone()
+        if row:
+            return row
+        return conn.execute(
+            "SELECT * FROM prescription_images WHERE prescription_id=? AND deleted_at IS NULL "
+            "ORDER BY created_at DESC, rowid DESC LIMIT 1", (prescription_id,)).fetchone()
+
+    def analyze(self, user, prescription_id: str) -> tuple[int, dict]:
+        if not can(user["role"], "review"):
+            return 403, {"error": "forbidden"}
+        status, body = self.get_prescription(user, prescription_id)
+        if status != 200:
+            return status, body
+        with self.db() as conn:
+            image = self._current_image(conn, prescription_id)
+            if not image:
+                return 409, {"error": "no current image"}
+            image_id = image["image_id"]
+            q = conn.execute(
+                "SELECT verdict FROM quality_reports WHERE image_id=? "
+                "ORDER BY created_at DESC, rowid DESC LIMIT 1", (image_id,)).fetchone()
+            if not q:
+                return 409, {"error": "quality assessment required for current image"}
+            if q["verdict"] == "unusable":
+                return 409, {"error": "image quality unusable; retake required"}
+            data = self.storage.get(image["storage_key"])
+        # Provider runs OUTSIDE any DB transaction.
+        result = self.provider.analyze(data)
+        result = {**result, "image_id": image_id}
+        with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            current = self._current_image(conn, prescription_id)
+            rx_row = conn.execute("SELECT status FROM prescriptions WHERE prescription_id=?",
+                                  (prescription_id,)).fetchone()
+            if (not current or current["image_id"] != image_id
+                    or not rx_row or rx_row["status"] in ("deleted", "deleting")):
+                self._audit(conn, user["user_id"], "prescription.analyze.discarded_stale",
+                            "prescription", prescription_id,
+                            {"analyzed_image_id": image_id,
+                             "current_image_id": current["image_id"] if current else None})
+                return 409, {"error": "image_changed_during_analysis"}
+            conn.execute(
+                "INSERT INTO analyses(analysis_id,prescription_id,image_id,pipeline_version,"
+                "result_json,total_cost_usd) VALUES (?,?,?,?,?,0)",
+                ("ana_" + uuid.uuid4().hex[:16], prescription_id, image_id,
+                 "phase2.0-mock", json.dumps(result)))
+            conn.execute("UPDATE prescriptions SET status='pending_verification' "
+                         "WHERE prescription_id=?", (prescription_id,))
+            self._audit(conn, user["user_id"], "prescription.analyze.mock",
+                        "prescription", prescription_id,
+                        {"provider": result["provider_id"], "cost_usd": 0,
+                         "image_id": image_id})
+        return 200, result
+
+    def decide(self, user, prescription_id: str, item_number: int, payload: dict) -> tuple[int, dict]:
+        if not can(user["role"], "review"):
+            return 403, {"error": "forbidden"}
+        decision = payload.get("decision")
+        if decision not in ("confirmed", "alternative_chosen", "manually_edited",
+                            "marked_unreadable"):
+            return 400, {"error": "invalid decision"}
+        status, detail = self.get_prescription(user, prescription_id)
+        if status != 200:
+            return status, {"error": "not found"}
+        analysis = detail.get("analysis")
+        if not analysis:
+            return 409, {"error": "no analysis to review"}
+        # Atomicity: the current-image check happens inside the write
+        # transaction below (BEGIN IMMEDIATE), not in a separate read.
+        item = next((i for i in analysis["items"]
+                     if i["item_number"] == item_number), None)
+        if item is None:
+            return 404, {"error": "prescription item not found"}
+        candidate_id = payload.get("candidate_id")
+        valid_ids = {c["candidate_id"] for c in item["candidates"]}
+        if decision == "alternative_chosen" and candidate_id not in valid_ids:
+            return 400, {"error": "candidate does not belong to this item"}
+        if candidate_id is not None and candidate_id not in valid_ids:
+            return 400, {"error": "candidate does not belong to this item"}
+        with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if self._is_deleting(conn, prescription_id):
+                return 409, {"error": "prescription is being deleted"}
+            if analysis.get("image_id"):
+                current = self._current_image(conn, prescription_id)
+                if not current or current["image_id"] != analysis["image_id"]:
+                    return 409, {"error": "analysis superseded by newer image"}
+            conn.execute(
+                "INSERT INTO verification_events(event_id,prescription_id,item_number,reviewer_id,"
+                "decision,before_json,after_json) VALUES (?,?,?,?,?,?,?)",
+                ("ver_" + uuid.uuid4().hex[:16], prescription_id, item_number,
+                 user["user_id"], decision, json.dumps(payload.get("before", {})),
+                 json.dumps(payload.get("after", {}))))
+            if decision in ("alternative_chosen", "manually_edited"):
+                # Corrections are quarantined: audited + independently reviewed
+                # before any training use. Never auto-trained.
+                conn.execute(
+                    "INSERT INTO pharmacist_corrections(correction_id,prescription_id,item_number,"
+                    "corrected_by,correction_json,state) VALUES (?,?,?,?,?,'submitted')",
+                    ("cor_" + uuid.uuid4().hex[:16], prescription_id, item_number,
+                     user["user_id"], json.dumps(payload.get("after", {}))))
+            self._audit(conn, user["user_id"], "review.decision", "prescription",
+                        prescription_id, {"item": item_number, "decision": decision,
+                                          "candidate_id": candidate_id,
+                                          "actor_role": user["role"]})
+        return 200, {"ok": True, "decision": decision}
+
+    def add_mask(self, user, prescription_id: str, payload: dict) -> tuple[int, dict]:
+        if not can(user["role"], "mask"):
+            return 403, {"error": "forbidden"}
+        status, body = self.get_prescription(user, prescription_id)
+        if status != 200:
+            return status, body
+        try:
+            x, y, w, h = (float(payload[k]) for k in ("x", "y", "w", "h"))
+        except Exception:
+            return 400, {"error": "mask needs numeric x,y,w,h in 0..1"}
+        if not (0 <= x <= 1 and 0 <= y <= 1 and 0 < w <= 1 and 0 < h <= 1):
+            return 400, {"error": "mask coordinates out of range"}
+        mask_id = "msk_" + uuid.uuid4().hex[:16]
+        with self.db() as conn:
+            conn.execute(
+                "INSERT INTO image_masks(mask_id,image_id,created_by,x,y,w,h,label) "
+                "VALUES (?,?,?,?,?,?,?,?)",
+                (mask_id, body["image"]["image_id"], user["user_id"], x, y, w, h,
+                 payload.get("label", "identifier")))
+            self._audit(conn, user["user_id"], "image.mask", "prescription", prescription_id)
+        return 201, {"mask_id": mask_id}
+
+    def image_url(self, user, prescription_id: str, purpose: str = "masked") -> tuple[int, dict]:
+        status, body = self.get_prescription(user, prescription_id)
+        if status != 200:
+            return status, body
+        if purpose not in ("masked", "original"):
+            return 400, {"error": "purpose must be masked or original"}
+        if purpose == "original" and user["role"] not in ("pharmacist", "admin"):
+            return 403, {"error": "original image requires pharmacist/admin role"}
+        url = sign_image_url(self.config.secret, body["image"]["image_id"],
+                             self.config.signed_url_ttl_seconds,
+                             purpose=purpose, actor_id=user["user_id"])
+        with self.db() as conn:
+            self._audit(conn, user["user_id"], "image.url_issued", "prescription",
+                        prescription_id, {"purpose": purpose, "actor_role": user["role"]})
+        return 200, {"url": url, "purpose": purpose,
+                     "expires_in_seconds": self.config.signed_url_ttl_seconds}
+
+    def serve_image(self, image_id: str, query: dict) -> tuple[int, bytes, str]:
+        exp = (query.get("exp") or [""])[0]
+        sig = (query.get("sig") or [""])[0]
+        purpose = (query.get("purpose") or ["masked"])[0]
+        actor_id = (query.get("actor") or [""])[0]
+        if not verify_image_signature(self.config.secret, image_id, exp, sig,
+                                      purpose=purpose, actor_id=actor_id):
+            return 403, b'{"error":"invalid or expired signed URL"}', "application/json"
+        with self.db() as conn:
+            actor = conn.execute("SELECT user_id,role,is_active FROM users WHERE user_id=?",
+                                 (actor_id,)).fetchone()
+            if not actor or not actor["is_active"]:
+                return 403, b'{"error":"actor not authorized"}', "application/json"
+            row = conn.execute(
+                "SELECT i.*,p.uploaded_by FROM prescription_images i "
+                "JOIN prescriptions p ON p.prescription_id=i.prescription_id "
+                "WHERE i.image_id=? AND i.deleted_at IS NULL AND p.status NOT IN ('deleted','deleting')",
+                (image_id,)).fetchone()
+            if not row:
+                return 404, b'{"error":"not found"}', "application/json"
+            if actor_id != row["uploaded_by"] and not can(actor["role"], "read_all"):
+                return 403, b'{"error":"actor not authorized for this image"}', "application/json"
+            if purpose == "original" and actor["role"] not in ("pharmacist", "admin"):
+                return 403, b'{"error":"original image requires pharmacist/admin role"}', "application/json"
+            masks = [dict(m) for m in conn.execute(
+                "SELECT x,y,w,h FROM image_masks WHERE image_id=?", (image_id,))]
+            data = self.storage.get(row["storage_key"])
+            if purpose == "masked" and masks:
+                try:
+                    data = apply_masks(data, row["content_type"], masks)
+                except MaskingUnavailable:
+                    # Fail closed: never serve the unmasked original here.
+                    return 501, b'{"error":"masking unavailable for this format"}', "application/json"
+            action = "image.download" if (query.get("download") or [""])[0] == "1" else "image.view"
+            self._audit(conn, actor_id, action, "image", image_id,
+                        {"via": "signed_url", "purpose": purpose,
+                         "actor_role": actor["role"],
+                         "owner_id": row["uploaded_by"],
+                         "masks_applied": len(masks) if purpose == "masked" else 0})
+            return 200, data, row["content_type"]
+
+
+    def _delete_prescription_objects(self, conn, prescription_id: str) -> dict:
+        """Delete every image version + variant file. Idempotent and
+        retry-safe: already-deleted rows/files are skipped; a failure
+        raises so callers never falsely report success, and a retry
+        resumes from whatever remains."""
+        images = conn.execute(
+            "SELECT image_id,storage_key FROM prescription_images "
+            "WHERE prescription_id=?", (prescription_id,)).fetchall()
+        deleted_files = 0
+        for image in images:
+            variants = conn.execute(
+                "SELECT variant_id,storage_key FROM image_variants "
+                "WHERE image_id=? AND deleted_at IS NULL",
+                (image["image_id"],)).fetchall()
+            for variant in variants:
+                self.storage.secure_delete(variant["storage_key"])
+                conn.execute("UPDATE image_variants SET deleted_at=? WHERE variant_id=?",
+                             (_iso(_now()), variant["variant_id"]))
+                deleted_files += 1
+            self.storage.secure_delete(image["storage_key"])
+            conn.execute("UPDATE prescription_images SET deleted_at=COALESCE(deleted_at,?) "
+                         "WHERE image_id=?", (_iso(_now()), image["image_id"]))
+            deleted_files += 1
+        return {"images": len(images), "files_deleted": deleted_files}
+
+
+    def _start_deletion_job(self, prescription_id, actor, reason) -> str:
+        job_id = "del_" + uuid.uuid4().hex[:16]
+        with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            conn.execute(
+                "INSERT INTO deletion_jobs(job_id,prescription_id,actor,reason,state) "
+                "VALUES (?,?,?,?,'pending')", (job_id, prescription_id, actor, reason))
+            # Atomically close the gate: no new images/decisions after this.
+            conn.execute("UPDATE prescriptions SET status='deleting' "
+                         "WHERE prescription_id=? AND status<>'deleted'",
+                         (prescription_id,))
+        return job_id
+
+    def _run_deletion_job(self, job_id, prescription_id, actor, audit_action, extra):
+        try:
+            with self.db() as conn:
+                conn.execute("UPDATE deletion_jobs SET attempts=attempts+1 WHERE job_id=?",
+                             (job_id,))
+                result = self._delete_prescription_objects(conn, prescription_id)
+                conn.execute("UPDATE prescriptions SET status='deleted',storage_uri=NULL,"
+                             "current_image_id=NULL WHERE prescription_id=?",
+                             (prescription_id,))
+                # Audit evidence is never deleted with the prescription.
+                self._audit(conn, actor, audit_action, "prescription",
+                            prescription_id, {**extra, **result})
+                conn.execute("UPDATE deletion_jobs SET state='complete',completed_at=?,"
+                             "last_error=NULL WHERE job_id=?", (_iso(_now()), job_id))
+            return result
+        except Exception as exc:
+            with self.db() as conn:
+                conn.execute("UPDATE deletion_jobs SET state='failed',last_error=? "
+                             "WHERE job_id=?", (type(exc).__name__, job_id))
+            raise
+
+    def recover_deletion_jobs(self) -> int:
+        """Resume incomplete deletion jobs (startup + sweep)."""
+        with self.db() as conn:
+            jobs = conn.execute(
+                "SELECT * FROM deletion_jobs WHERE state IN ('pending','failed')").fetchall()
+        recovered = 0
+        for job in jobs:
+            try:
+                self._run_deletion_job(job["job_id"], job["prescription_id"], job["actor"],
+                                       "prescription.delete.recovered",
+                                       {"reason": job["reason"]})
+                recovered += 1
+            except Exception:
+                continue
+        return recovered
+
+    def delete_prescription(self, user, prescription_id: str) -> tuple[int, dict]:
+        if not can(user["role"], "delete"):
+            return 403, {"error": "forbidden"}
+        status, _ = self.get_prescription(user, prescription_id)
+        if status != 200:
+            # Idempotent: already deleted (or never existed for this user).
+            with self.db() as conn:
+                row = conn.execute(
+                    "SELECT status,uploaded_by FROM prescriptions WHERE prescription_id=?",
+                    (prescription_id,)).fetchone()
+            if row and row["status"] == "deleted" and self._visible(user, row["uploaded_by"]):
+                return 200, {"ok": True, "securely_deleted": True, "already_deleted": True}
+            return status, {"error": "not found"}
+        job_id = self._start_deletion_job(prescription_id, user["user_id"], "user_delete")
+        try:
+            result = self._run_deletion_job(job_id, prescription_id, user["user_id"],
+                                            "prescription.delete.secure",
+                                            {"actor_role": user["role"]})
+        except Exception:
+            return 500, {"error": "deletion incomplete; retry"}
+        return 200, {"ok": True, "securely_deleted": True, **result}
+
+    def purge_expired(self) -> int:
+        """Retention: delete ALL objects (versions+variants) for expired
+        prescriptions, audited as system:retention. Failures are not
+        counted and remain eligible for the next sweep (retry-safe)."""
+        self.recover_deletion_jobs()
+        with self.db() as conn:
+            rows = conn.execute(
+                "SELECT prescription_id FROM prescriptions "
+                "WHERE status<>'deleted' AND retention_delete_after IS NOT NULL "
+                "AND retention_delete_after<?", (_iso(_now()),)).fetchall()
+        count = 0
+        for row in rows:
+            prescription_id = row["prescription_id"]
+            job_id = self._start_deletion_job(prescription_id, "system:retention",
+                                              "retention_expired")
+            try:
+                self._run_deletion_job(job_id, prescription_id, "system:retention",
+                                       "prescription.delete.retention",
+                                       {"reason": "retention_expired"})
+                count += 1
+            except Exception:
+                continue  # journaled; recovered by sweep/restart
+        return count
+
+    def start_retention_scheduler(self) -> threading.Thread:
+        def loop():
+            while True:
+                time.sleep(max(60, self.config.retention_sweep_seconds))
+                try:
+                    self.purge_expired()
+                except Exception:
+                    pass  # next sweep retries; failures never crash serving
+        thread = threading.Thread(target=loop, daemon=True, name="retention-scheduler")
+        thread.start()
+        return thread
+
+
+
+
+    def candidates(self, user, payload: dict) -> tuple[int, dict]:
+        if not can(user["role"], "review"):
+            return 403, {"error": "forbidden"}
+        result = retrieve(payload.get("raw_text", ""), payload.get("form"),
+                          payload.get("strength"), payload.get("context_hint"),
+                          index_path=self.config.name_index_path)
+        with self.db() as conn:
+            # Audit state + catalog provenance only; never raw text.
+            self._audit(conn, user["user_id"], "candidates.retrieved", "catalog",
+                        result["catalog"]["source"],
+                        {"state": result["state"],
+                         "index_status": result["catalog"]["index_status"]})
+        return 200, result
+
+    def ensemble_report(self, user, payload: dict) -> tuple[int, dict]:
+        """Pharmacist report from provider readings (keys stay server-side
+        in the ensemble runner; this endpoint never calls providers)."""
+        if not can(user["role"], "review"):
+            return 403, {"error": "forbidden"}
+        import base64 as _b64, time as _time
+        from .pipeline import run_pipeline, pharmacist_report
+        try:
+            image = _b64.b64decode(payload.get("image_b64", ""), validate=True)
+        except Exception:
+            return 400, {"error": "invalid image"}
+        if not image or len(image) > self.config.max_image_bytes:
+            return 413, {"error": "image too large"}
+        readings = payload.get("readings") or []
+        if not isinstance(readings, list) or not readings:
+            return 400, {"error": "readings required"}
+        t0 = _time.time()
+        result = run_pipeline(image, readings,
+                              index_path=self.config.name_index_path)
+        result["report"] = pharmacist_report(result)
+        result["elapsed_s"] = round(_time.time() - t0, 2)
+        return 200, result
+
+    def regions(self, user, prescription_id: str) -> tuple[int, dict]:
+        if not can(user["role"], "review"):
+            return 403, {"error": "forbidden"}
+        status, _ = self.get_prescription(user, prescription_id)
+        if status != 200:
+            return status, {"error": "not found"}
+        with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if self._is_deleting(conn, prescription_id):
+                return 409, {"error": "prescription is being deleted"}
+            image = self._current_image(conn, prescription_id)
+            if not image:
+                return 409, {"error": "no current image"}
+            result = detect_regions(self.storage.get(image["storage_key"]))
+            conn.execute(
+                "INSERT INTO image_regions(region_set_id,prescription_id,image_id,"
+                "detector_version,regions_json,created_by) VALUES (?,?,?,?,?,?)",
+                ("reg_" + uuid.uuid4().hex[:16], prescription_id, image["image_id"],
+                 result["detector_version"], json.dumps(result["regions"]),
+                 user["user_id"]))
+            self._audit(conn, user["user_id"], "image.regions_detected",
+                        "prescription", prescription_id,
+                        {"image_id": image["image_id"],
+                         "regions": len(result["regions"])})
+        return 200, {**result, "image_id": image["image_id"]}
+
+    def assess(self, user, prescription_id: str) -> tuple[int, dict]:
+        if not can(user["role"], "review"):
+            return 403, {"error": "forbidden"}
+        status, body = self.get_prescription(user, prescription_id)
+        if status != 200:
+            return status, body
+        with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if self._is_deleting(conn, prescription_id):
+                return 409, {"error": "prescription is being deleted"}
+            image = self._current_image(conn, prescription_id)
+            data = self.storage.get(image["storage_key"])
+            report = assess_quality(data)
+            conn.execute(
+                "INSERT INTO quality_reports(report_id,prescription_id,image_id,"
+                "thresholds_version,verdict,metrics_json,reasons_json,created_by) "
+                "VALUES (?,?,?,?,?,?,?,?)",
+                ("qr_" + uuid.uuid4().hex[:16], prescription_id, image["image_id"],
+                 report["thresholds_version"], report["verdict"],
+                 json.dumps(report["metrics"]), json.dumps(report["reasons"]),
+                 user["user_id"]))
+            self._audit(conn, user["user_id"], "image.quality_assessed",
+                        "prescription", prescription_id,
+                        {"verdict": report["verdict"],
+                         "thresholds_version": report["thresholds_version"]})
+        return 200, report
+
+    def create_variants(self, user, prescription_id: str) -> tuple[int, dict]:
+        if not can(user["role"], "review"):
+            return 403, {"error": "forbidden"}
+        status, body = self.get_prescription(user, prescription_id)
+        if status != 200:
+            return status, body
+        with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            if self._is_deleting(conn, prescription_id):
+                return 409, {"error": "prescription is being deleted"}
+            image = self._current_image(conn, prescription_id)
+            original_before = self.storage.get(image["storage_key"])
+            variants = make_variants(original_before)
+            created = []
+            for kind, data in variants.items():
+                stored = self.storage.put(data, "image/png", self.config.max_image_bytes,
+                                          self.config.max_image_dimension,
+                                          self.config.max_image_pixels)
+                variant_id = "var_" + uuid.uuid4().hex[:16]
+                conn.execute(
+                    "INSERT INTO image_variants(variant_id,image_id,kind,storage_key,"
+                    "content_type,byte_size,sha256) VALUES (?,?,?,?,?,?,?)",
+                    (variant_id, image["image_id"], kind, stored["storage_key"],
+                     "image/png", stored["byte_size"], stored["sha256"]))
+                self._audit(conn, user["user_id"], "image.variant_created",
+                            "image_variant", variant_id, {"kind": kind})
+                created.append({"variant_id": variant_id, "kind": kind})
+            # Original preserved byte-for-byte.
+            assert self.storage.get(image["storage_key"]) == original_before
+        return 201, {"variants": created, "original_preserved": True}
+
+    def variant_url(self, user, variant_id: str) -> tuple[int, dict]:
+        with self.db() as conn:
+            row = conn.execute(
+                "SELECT v.*,p.uploaded_by,i.prescription_id FROM image_variants v "
+                "JOIN prescription_images i ON i.image_id=v.image_id "
+                "JOIN prescriptions p ON p.prescription_id=i.prescription_id "
+                "WHERE v.variant_id=? AND v.deleted_at IS NULL", (variant_id,)).fetchone()
+            if not row or not self._visible(user, row["uploaded_by"]):
+                return 404, {"error": "not found"}
+            url = sign_image_url(self.config.secret, variant_id,
+                                 self.config.signed_url_ttl_seconds,
+                                 purpose="masked", actor_id=user["user_id"])
+            url = url.replace("/api/v1/images/", "/api/v1/variants/")
+            self._audit(conn, user["user_id"], "image.variant_url_issued",
+                        "image_variant", variant_id, {"kind": row["kind"]})
+        return 200, {"url": url, "kind": row["kind"],
+                     "expires_in_seconds": self.config.signed_url_ttl_seconds}
+
+    def serve_variant(self, variant_id: str, query: dict) -> tuple[int, bytes, str]:
+        exp = (query.get("exp") or [""])[0]
+        sig = (query.get("sig") or [""])[0]
+        purpose = (query.get("purpose") or ["masked"])[0]
+        actor_id = (query.get("actor") or [""])[0]
+        if purpose != "masked" or not verify_image_signature(
+                self.config.secret, variant_id, exp, sig,
+                purpose=purpose, actor_id=actor_id):
+            return 403, b'{"error":"invalid or expired signed URL"}', "application/json"
+        with self.db() as conn:
+            actor = conn.execute("SELECT user_id,role,is_active FROM users WHERE user_id=?",
+                                 (actor_id,)).fetchone()
+            row = conn.execute(
+                "SELECT v.*,p.uploaded_by FROM image_variants v "
+                "JOIN prescription_images i ON i.image_id=v.image_id "
+                "JOIN prescriptions p ON p.prescription_id=i.prescription_id "
+                "WHERE v.variant_id=? AND v.deleted_at IS NULL AND p.status NOT IN ('deleted','deleting')",
+                (variant_id,)).fetchone()
+            if not actor or not actor["is_active"] or not row:
+                return 403, b'{"error":"actor not authorized"}', "application/json"
+            if actor_id != row["uploaded_by"] and not can(actor["role"], "read_all"):
+                return 403, b'{"error":"actor not authorized for this variant"}', "application/json"
+            masks = [dict(m) for m in conn.execute(
+                "SELECT x,y,w,h FROM image_masks WHERE image_id=?", (row["image_id"],))]
+            data = self.storage.get(row["storage_key"])
+            if masks:  # masking enforced on every variant, fail closed
+                try:
+                    data = apply_masks(data, row["content_type"], masks)
+                except MaskingUnavailable:
+                    return 501, b'{"error":"masking unavailable for this format"}', "application/json"
+            self._audit(conn, actor_id, "image.variant_view", "image_variant",
+                        variant_id, {"kind": row["kind"], "actor_role": actor["role"],
+                                     "masks_applied": len(masks)})
+            return 200, data, row["content_type"]
+
+    def replace_image(self, user, prescription_id: str, payload: dict) -> tuple[int, dict]:
+        """Retake flow: new image version; previous retained per policy."""
+        if not can(user["role"], "upload"):
+            return 403, {"error": "forbidden"}
+        status, _ = self.get_prescription(user, prescription_id)
+        if status != 200:
+            return status, {"error": "not found"}
+        if payload.get("consent_basis", "synthetic") != "synthetic" and self.config.synthetic_only:
+            return 403, {"error": "privacy_gate"}
+        try:
+            data = base64.b64decode(payload.get("image_base64", ""), validate=True)
+        except Exception:
+            return 400, {"error": "image failed validation"}
+        error = self._validate_upload_bytes(data, payload.get("content_type", ""))
+        if error:
+            return 400, {"error": error}
+        try:
+            stored = self.storage.put(data, payload.get("content_type", ""),
+                                      self.config.max_image_bytes,
+                                      self.config.max_image_dimension,
+                                      self.config.max_image_pixels)
+        except ImageValidationError as exc:
+            return 400, {"error": str(exc)}
+        image_id = "img_" + uuid.uuid4().hex[:16]
+        with self.db() as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT status FROM prescriptions WHERE prescription_id=?",
+                               (prescription_id,)).fetchone()
+            pending = conn.execute(
+                "SELECT COUNT(*) FROM deletion_jobs WHERE prescription_id=? "
+                "AND state IN ('pending','failed')", (prescription_id,)).fetchone()[0]
+            if not row or row["status"] in ("deleted", "deleting") or pending:
+                self.storage.secure_delete(stored["storage_key"])
+                return 409, {"error": "prescription is being deleted"}
+            conn.execute(
+                "INSERT INTO prescription_images(image_id,prescription_id,storage_key,"
+                "content_type,byte_size,sha256,exif_removed,synthetic) VALUES (?,?,?,?,?,?,?,1)",
+                (image_id, prescription_id, stored["storage_key"],
+                 payload.get("content_type", ""), stored["byte_size"],
+                 stored["sha256"], stored["exif_removed"]))
+            conn.execute("UPDATE prescriptions SET status='uploaded',image_sha256=?,"
+                         "storage_uri=?,current_image_id=? WHERE prescription_id=?",
+                         (stored["sha256"], stored["storage_key"], image_id, prescription_id))
+            self._audit(conn, user["user_id"], "prescription.image_replaced",
+                        "prescription", prescription_id, {"new_image_id": image_id})
+        return 201, {"prescription_id": prescription_id, "image_id": image_id,
+                     "status": "uploaded"}
+
+    def audit_trail(self, user) -> tuple[int, dict]:
+        if not can(user["role"], "audit"):
+            return 403, {"error": "forbidden"}
+        with self.db() as conn:
+            rows = conn.execute(
+                "SELECT audit_id,actor_id,action,entity,entity_id,details_json,created_at "
+                "FROM audit_log ORDER BY created_at DESC LIMIT 200").fetchall()
+        return 200, {"audit": [dict(r) for r in rows]}
+
+
+class _BadRequest(Exception):
+    def __init__(self, status, message):
+        self.status, self.message = status, message
+
+
+def make_handler(app: App):
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def log_message(self, *args):  # keep test output clean
+            pass
+
+        def _send(self, status, body, content_type="application/json"):
+            if isinstance(body, (dict, list)):
+                body = json.dumps(body).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+            self.send_header("Content-Security-Policy",
+                             "default-src 'self'; img-src 'self' blob:; "
+                             "script-src 'self'; style-src 'self'; frame-ancestors 'none'")
+            # No CORS headers: same-origin only by design.
+            self.end_headers()
+            self.wfile.write(body)
+
+        def _json_body(self):
+            """Strict body limits: malformed/oversized Content-Length is
+            rejected before allocating or reading the body."""
+            raw_length = self.headers.get("Content-Length")
+            if raw_length is None:
+                return {}
+            try:
+                length = int(raw_length)
+            except (TypeError, ValueError):
+                raise _BadRequest(400, "malformed Content-Length")
+            if length < 0:
+                raise _BadRequest(400, "malformed Content-Length")
+            if length > app.config.max_request_bytes:
+                raise _BadRequest(413, "request body too large")
+            raw = self.rfile.read(length) if length else b"{}"
+            if len(raw) != length:
+                raise _BadRequest(400, "incomplete request body")
+            try:
+                return json.loads(raw or b"{}")
+            except Exception:
+                raise _BadRequest(400, "invalid JSON body")
+
+        def _user(self):
+            auth = self.headers.get("Authorization", "")
+            token = auth[7:] if auth.startswith("Bearer ") else None
+            return app.authenticate(token)
+
+        def do_GET(self):
+            parsed = urlparse(self.path)
+            path, query = parsed.path, parse_qs(parsed.query)
+            if path == "/":
+                return self._send(200, (WEB / "index.html").read_bytes(), "text/html; charset=utf-8")
+            if path in ("/app.js", "/styles.css"):
+                f = WEB / path[1:]
+                ct = "text/javascript" if path.endswith(".js") else "text/css"
+                return self._send(200, f.read_bytes(), ct)
+            if path == "/api/v1/health":
+                return self._send(200, {"ok": True, "phase": "2.0", "synthetic_only": True,
+                                        "external_providers_enabled": False, "cost_usd": 0})
+            if path.startswith("/api/v1/variants/") and "sig" in query:
+                status, data, ct = app.serve_variant(path.rsplit("/", 1)[1], query)
+                return self._send(status, data, ct)
+            if path.startswith("/api/v1/images/"):
+                status, data, ct = app.serve_image(path.rsplit("/", 1)[1], query)
+                return self._send(status, data, ct)
+            user = self._user()
+            if not user:
+                return self._send(401, {"error": "unauthorized"})
+            if path == "/api/v1/me":
+                return self._send(200, app._public_user(user))
+            if path == "/api/v1/prescriptions":
+                return self._send(*app.list_prescriptions(user))
+            if path.startswith("/api/v1/variants/") and path.endswith("/url"):
+                return self._send(*app.variant_url(user, path.split("/")[4]))
+            if path == "/api/v1/audit":
+                return self._send(*app.audit_trail(user))
+            parts = path.split("/")
+            if len(parts) == 5 and parts[3] == "prescriptions":
+                return self._send(*app.get_prescription(user, parts[4]))
+            if len(parts) == 6 and parts[3] == "prescriptions" and parts[5] == "image-url":
+                purpose = (query.get("purpose") or ["masked"])[0]
+                return self._send(*app.image_url(user, parts[4], purpose))
+            return self._send(404, {"error": "not found"})
+
+        def do_POST(self):
+            path = urlparse(self.path).path
+            try:
+                payload = self._json_body()
+            except _BadRequest as exc:
+                return self._send(exc.status, {"error": exc.message})
+            except Exception:
+                return self._send(500, {"error": "internal error"})
+            if path == "/api/v1/auth/logout":
+                auth = self.headers.get("Authorization", "")
+                token = auth[7:] if auth.startswith("Bearer ") else None
+                return self._send(*app.logout(token))
+            if path == "/api/v1/auth/register":
+                return self._send(*app.register(payload))
+            if path == "/api/v1/auth/login":
+                status, result = app.login(payload.get("email", ""),
+                                           payload.get("password", ""),
+                                           ip=self.client_address[0])
+                return self._send(status, result)
+            user = self._user()
+            if not user:
+                return self._send(401, {"error": "unauthorized"})
+            if path == "/api/v1/support":
+                return self._send(*app.support_ticket(user, payload))
+            if path == "/api/v1/ensemble-report":
+                return self._send(*app.ensemble_report(user, payload))
+            if path == "/api/v1/candidates":
+                return self._send(*app.candidates(user, payload))
+            if path == "/api/v1/prescriptions":
+                return self._send(*app.upload(user, payload))
+            parts = path.split("/")
+            if len(parts) == 6 and parts[3] == "prescriptions" and parts[5] == "analyze":
+                return self._send(*app.analyze(user, parts[4]))
+            if len(parts) == 6 and parts[3] == "prescriptions" and parts[5] == "regions":
+                return self._send(*app.regions(user, parts[4]))
+            if len(parts) == 6 and parts[3] == "prescriptions" and parts[5] == "quality":
+                return self._send(*app.assess(user, parts[4]))
+            if len(parts) == 6 and parts[3] == "prescriptions" and parts[5] == "variants":
+                return self._send(*app.create_variants(user, parts[4]))
+            if len(parts) == 6 and parts[3] == "prescriptions" and parts[5] == "replace-image":
+                return self._send(*app.replace_image(user, parts[4], payload))
+            if len(parts) == 6 and parts[3] == "prescriptions" and parts[5] == "masks":
+                return self._send(*app.add_mask(user, parts[4], payload))
+            if (len(parts) == 8 and parts[3] == "prescriptions" and parts[5] == "items"
+                    and parts[7] == "decision"):
+                return self._send(*app.decide(user, parts[4], int(parts[6]), payload))
+            return self._send(404, {"error": "not found"})
+
+        def do_DELETE(self):
+            path = urlparse(self.path).path
+            user = self._user()
+            if not user:
+                return self._send(401, {"error": "unauthorized"})
+            parts = path.split("/")
+            if len(parts) == 5 and parts[3] == "prescriptions":
+                return self._send(*app.delete_prescription(user, parts[4]))
+            return self._send(404, {"error": "not found"})
+
+    return Handler
+
+
+def serve(config: Config | None = None, host: str = "127.0.0.1", port: int = 8765):
+    app = App(config or Config.from_env())
+    app.start_retention_scheduler()
+    server = ThreadingHTTPServer((host, port), make_handler(app))
+    print(f"PHARMA VISION AI Phase 2.0 (synthetic/mock) at http://{host}:{port}")
+    server.serve_forever()
+
+
+if __name__ == "__main__":
+    serve()
