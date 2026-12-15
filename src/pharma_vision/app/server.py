@@ -138,7 +138,16 @@ class App:
             return conn.execute("SELECT 1 FROM users LIMIT 1").fetchone() is not None
 
     def admin_overview(self, user) -> tuple[int, dict]:
-        """Owner dashboard: users, support, learned aliases, reading log."""
+        """Owner dashboard: users, support, learned aliases, reading log.
+        The earliest registered account is the owner and is promoted
+        to admin on first access (accounts made before roles existed)."""
+        with self.db() as conn:
+            first = conn.execute(
+                "SELECT user_id FROM users ORDER BY rowid LIMIT 1").fetchone()
+            if first and first["user_id"] == user["user_id"] and user["role"] != "admin":
+                conn.execute("UPDATE users SET role='admin' WHERE user_id=?",
+                             (user["user_id"],))
+                user = {**user, "role": "admin"}
         if user["role"] != "admin":
             return 403, {"error": "admin only"}
         with self.db() as conn:
