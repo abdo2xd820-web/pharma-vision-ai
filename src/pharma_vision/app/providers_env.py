@@ -12,7 +12,7 @@ def _call(url, key, payload):
     req=urllib.request.Request(url,data=json.dumps(payload).encode(),
         headers={"Content-Type":"application/json","User-Agent":"Mozilla/5.0",
                  "Authorization":f"Bearer {key}"},method="POST")
-    with urllib.request.urlopen(req,timeout=25) as r:
+    with urllib.request.urlopen(req,timeout=15) as r:
         return json.loads(r.read())
 def _lines(text):
     return [l.strip("-•0123456789. ") for l in text.splitlines() if l.strip()]
@@ -50,7 +50,7 @@ def fetch_readings(image: bytes) -> list:
     readings=[]
     with ThreadPoolExecutor(max_workers=5) as ex:
         futs=[ex.submit(run,j) for j in jobs]
-        done,_=wait(futs,timeout=20)
+        done,_=wait(futs,timeout=12)
         for f in done:
             r=f.result()
             if r and r["lines"]: readings.append(r)
