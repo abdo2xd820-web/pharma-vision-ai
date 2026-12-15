@@ -95,7 +95,7 @@ def reread_hard_lines(image_bytes, items, reader, *,
     if real_patient and not (paid_privacy_confirmed or consented_anonymized):
         raise PermissionError("free_tier_real_patient_refused")
     results = []
-    for item in select_hard_items(items):
+    for item in select_hard_items(items)[:4]:  # cap: speed
         entry = {"raw": item.get("raw"), "state_before": item.get("state"),
                  "candidates": item.get("candidates", [])[:3],
                  "confirmed": False, "requires_pharmacist_review": True}
