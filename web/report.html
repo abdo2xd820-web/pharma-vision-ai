@@ -17,8 +17,8 @@ a{color:#38bdf8}.score{color:#94a3b8}</style></head><body>
 <div id="status"></div><div id="out"></div>
 <script>
 let TOKEN=localStorage.getItem('tok')||'';
-async function auth(path){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({email:email.value,password:pass.value,name:'صيدلي'})});const d=await r.json();
- if(d.token){TOKEN=d.token;localStorage.setItem('tok',TOKEN);authEl.textContent='تمام، سجلت دخول ✅'}else if(r.ok){authEl.textContent='اتسجلت، دوس ادخل'}else authEl.textContent='غلط: '+(d.error||r.status)}
+async function auth(path){try{const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},body:JSON.stringify({email:document.getElementById('email').value,password:document.getElementById('pass').value,name:'صيدلي'})});const d=await r.json();
+ if(d.token){TOKEN=d.token;localStorage.setItem('tok',TOKEN);authEl.textContent='تمام، سجلت دخول ✅'}else if(r.ok){authEl.textContent='اتسجلت، دوس ادخل'}else authEl.textContent='غلط: '+(d.error||r.status)}catch(e){authEl.textContent='خطأ: '+e.message}}
 const authEl=document.getElementById('auth');
 document.getElementById('reg').onclick=()=>auth('/api/v1/auth/register');
 document.getElementById('login').onclick=()=>auth('/api/v1/auth/login');
