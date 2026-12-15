@@ -1,8 +1,11 @@
 """Server-side provider calls using env keys (Railway Variables)."""
 import base64, json, os, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor, wait
-PROMPT=("Transcribe each handwritten drug name in this Egyptian prescription crop, "
-        "one per line, exactly as written with form if visible. Mark unclear ?.")
+PROMPT=("You are reading an Egyptian handwritten prescription. First note the specialty/context "
+        "from all lines together. Then transcribe each drug name one per line, exactly as the ink "
+        "reads, letter by letter, with form (Tab/Cap/Sup/Syrup) and strength if visible. "
+        "Egyptian brand names often end in -ol, -in, -ex, -am. Do not invent a name that the ink "
+        "does not support; write ? after uncertain letters. Output drug lines only, no preamble.")
 def _call(url, key, payload):
     req=urllib.request.Request(url,data=json.dumps(payload).encode(),
         headers={"Content-Type":"application/json","User-Agent":"Mozilla/5.0",
