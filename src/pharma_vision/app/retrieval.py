@@ -417,7 +417,7 @@ def _score(query, name_norm, cand, form, strength, context_hint,
                 wanted in cand["name"].lower():
             matched = form
         if matched is not None:
-            score += 0.05
+            score += 0.08
             evidence["form_match"] = str(matched)[:64]
     if isinstance(strength, str) and strength.strip():
         wanted = _norm_strength(strength)[:32]
@@ -432,7 +432,7 @@ def _score(query, name_norm, cand, form, strength, context_hint,
                 pattern.search(_norm_strength(cand["name"])):
             matched = strength
         if matched is not None:
-            score += 0.05
+            score += 0.08
             evidence["strength_match"] = str(matched)[:64]
     if isinstance(context_hint, str) and context_hint.strip():
         hint = context_hint.strip().lower()[:64]
