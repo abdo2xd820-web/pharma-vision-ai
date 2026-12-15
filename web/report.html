@@ -83,7 +83,7 @@ $('go').onclick=async()=>{
    <div class="item ${it.state==='ambiguous_abstain'?'amb':''}">
    <span class="raw">${it.candidates[0]?it.candidates[0].name:it.raw}</span>
    <div class="score">القراءة الحرفية: ${it.raw}</div>
-   ${it.analysis?`<div class="cand">🧪 ${[it.analysis.ingredient,it.analysis.form,it.analysis.strength,it.analysis.frequency,it.analysis.duration,it.analysis.dose_group].filter(Boolean).join(' • ')}<br><b>${it.analysis.confirmation}</b></div>`:''}
+   ${it.analysis?`<div class="score">🧪 ${[it.analysis.ingredient,it.analysis.form,it.analysis.strength].filter(Boolean).slice(0,3).join(' • ')}</div>`:''}
    <span class="badge">${it.state==='ambiguous_abstain'?'⚠️ غامض — اختر بنفسك':'مراجعة'}</span>
    <div class="cand">${it.candidates.map(c=>`<button class="ghost" style="padding:6px 12px;font-size:14px" onclick="learn('${it.raw.replace(/'/g,'')}','${c.name.replace(/'/g,'')}',this)">${c.name} <span class="score">(${c.score})</span> ✓</button>`).join(' ')||'لا مرشحين'}</div>
    ${it.candidates[0]?`<a target="_blank" href="${EDDB}#trade=${encodeURIComponent(it.candidates[0].name)}">تحقق على هيئة الدواء ↗</a>`:''}
