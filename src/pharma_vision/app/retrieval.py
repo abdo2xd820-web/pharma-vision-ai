@@ -419,6 +419,11 @@ def _score(query, name_norm, cand, form, strength, context_hint,
         if matched is not None:
             score += 0.08
             evidence["form_match"] = str(matched)[:64]
+        elif forms:
+            # Known forms, none is the written form (e.g. syrup written,
+            # only capsules exist): demote, never silently ignore.
+            score -= 0.06
+            evidence["form_mismatch"] = wanted
     if isinstance(strength, str) and strength.strip():
         wanted = _norm_strength(strength)[:32]
         # Boundary-aware: "5mg" must not match inside "15mg"/"25mg",
@@ -434,6 +439,9 @@ def _score(query, name_norm, cand, form, strength, context_hint,
         if matched is not None:
             score += 0.08
             evidence["strength_match"] = str(matched)[:64]
+        elif strengths:
+            score -= 0.06
+            evidence["strength_mismatch"] = wanted
     if isinstance(context_hint, str) and context_hint.strip():
         hint = context_hint.strip().lower()[:64]
         haystacks = [str(i).lower() for i in ingredients]
@@ -443,7 +451,7 @@ def _score(query, name_norm, cand, form, strength, context_hint,
             bonus = min(CONTEXT_MAX_BONUS, 0.05)
             score += bonus
             evidence["context_bonus_capped"] = bonus
-    return min(score, 1.0), similarity, evidence
+    return max(0.0, min(score, 1.0)), similarity, evidence
 
 
 def _seed_pool(query, form, strength, context_hint):
