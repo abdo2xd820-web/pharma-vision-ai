@@ -48,5 +48,30 @@
   "drug": "Candicure",
   "reviewed": true,
   "reviewer": "marvin-ground-truth-20261215"
+ },
+ "montair": {
+  "drug": "Montelukast",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "allegra": {
+  "drug": "Fexofenadine",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "pantocid": {
+  "drug": "Pantoprazole",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "nexito": {
+  "drug": "Escitalopram",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "depomedrol": {
+  "drug": "Methylprednisolone",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
  }
 }
