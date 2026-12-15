@@ -126,11 +126,35 @@ class App:
                 "SELECT 1 FROM users WHERE email=?", (email,)).fetchone()
             if exists:
                 return 409, {"error": "email already registered"}
-        user_id = self.create_user(email, password, "pharmacist", name)
+        role = "admin" if not self._any_user() else "pharmacist"
+        user_id = self.create_user(email, password, role, name)
         with self.db() as conn:
             self._audit(conn, user_id, "user.registered", "user", user_id, {})
-        return 201, {"user_id": user_id, "role": "pharmacist",
+        return 201, {"user_id": user_id, "role": role,
                      "plan": "free", "support": "in-app"}
+
+    def _any_user(self) -> bool:
+        with self.db() as conn:
+            return conn.execute("SELECT 1 FROM users LIMIT 1").fetchone() is not None
+
+    def admin_overview(self, user) -> tuple[int, dict]:
+        """Owner dashboard: users, support, learned aliases, reading log."""
+        if user["role"] != "admin":
+            return 403, {"error": "admin only"}
+        with self.db() as conn:
+            def rows(sql, *a):
+                return [dict(r) for r in conn.execute(sql, a).fetchall()]
+            return 200, {
+                "users": rows("SELECT email,role,display_name,is_active FROM users ORDER BY rowid"),
+                "support": rows("SELECT ticket_id,subject,message,status,created_at FROM support_tickets ORDER BY rowid DESC LIMIT 50"),
+                "learned": rows("SELECT ink,drug,confirmations,last_seen FROM learned_aliases ORDER BY confirmations DESC LIMIT 100"),
+                "readings": rows("SELECT raw_lines,created_at FROM reading_log ORDER BY rowid DESC LIMIT 30"),
+                "counts": {
+                    "users": conn.execute("SELECT COUNT(*) FROM users").fetchone()[0],
+                    "support_open": conn.execute("SELECT COUNT(*) FROM support_tickets WHERE status='open'").fetchone()[0],
+                    "learned": conn.execute("SELECT COUNT(*) FROM learned_aliases").fetchone()[0],
+                    "readings": conn.execute("SELECT COUNT(*) FROM reading_log").fetchone()[0],
+                }}
 
     def support_ticket(self, user, payload: dict) -> tuple[int, dict]:
         subject = str(payload.get("subject", "")).strip()[:120]
@@ -1057,6 +1081,8 @@ def make_handler(app: App):
             path, query = parsed.path, parse_qs(parsed.query)
             if path == "/":
                 return self._send(200, (WEB / "report.html").read_bytes(), "text/html; charset=utf-8")
+            if path == "/admin":
+                return self._send(200, (WEB / "admin.html").read_bytes(), "text/html; charset=utf-8")
             if path in ("/manifest.json", "/icon.svg"):
                 f = WEB / path[1:]
                 ct = "application/json" if path.endswith(".json") else "image/svg+xml"
@@ -1115,6 +1141,8 @@ def make_handler(app: App):
             user = self._user()
             if not user:
                 return self._send(401, {"error": "unauthorized"})
+            if path == "/api/v1/admin/overview":
+                return self._send(*app.admin_overview(user))
             if path == "/api/v1/support":
                 return self._send(*app.support_ticket(user, payload))
             if path == "/api/v1/learn":
