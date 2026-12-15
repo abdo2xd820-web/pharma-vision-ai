@@ -35,7 +35,7 @@ a{color:#2dd4bf;text-decoration:none;font-size:14px}
 <div class="card"><h3 id="readTitle">قراءة روشتة</h3>
 <div class="drop" id="drop"><span id="pickLabel">📷 دوس هنا واختار صورة الروشتة</span><br><small id="nonameLabel">من غير اسم المريض</small></div>
 <input type="file" id="f" accept="image/*" hidden>
-<div id="fname" style="margin-top:8px;color:#9fb3b8"></div>
+<div id="fname" style="margin-top:8px;color:#9fb3b8"></div><img id="preview" style="display:none;width:100%;border-radius:14px;margin-top:10px;border:1px solid rgba(45,212,191,.4)">
 <button id="go" style="width:100%;margin-top:14px">اقرأ الروشتة</button></div>
 
 <div id="status"></div><div id="out"></div>
@@ -55,7 +55,7 @@ async function auth(path){try{
 $('reg').onclick=()=>auth('/api/v1/auth/register');
 $('login').onclick=()=>auth('/api/v1/auth/login');
 $('drop').onclick=()=>$('f').click();
-$('f').onchange=()=>$('fname').textContent=$('f').files[0]?.name||'';
+$('f').onchange=()=>{const f=$('f').files[0];if(!f)return;$('fname').textContent='';const img=$('preview');img.src=URL.createObjectURL(f);img.style.display='block'};
 async function learn(ink,drug,btn){const r=await fetch('/api/v1/learn',{method:'POST',
  headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
  body:JSON.stringify({ink,drug})});
@@ -78,7 +78,7 @@ $('go').onclick=async()=>{
    body:JSON.stringify({image_b64:b64})});
   const data=await r.json();
   if(!r.ok){$('status').textContent='خطأ: '+(data.error||r.status);return}
-  $('status').textContent=`خلص في ${data.elapsed_s} ثانية — المصادر: ${(data.providers_used||[]).join('، ')}`;
+  $('status').textContent=LANG==='ar'?'✅ خلصت القراءة — راجع المرشحين تحت الصورة':'✅ Done — review the candidates below the photo';
   $('out').innerHTML=data.items.map(it=>`
    <div class="item ${it.state==='ambiguous_abstain'?'amb':''}">
    <span class="raw">${it.candidates[0]?it.candidates[0].name:it.raw}</span>
