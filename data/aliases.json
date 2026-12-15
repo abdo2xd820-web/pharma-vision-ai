@@ -33,5 +33,20 @@
   "drug": "Candicure",
   "reviewed": true,
   "reviewer": "marvin 2026-12-15"
+ },
+ "clarimor": {
+  "drug": "Clarimore",
+  "reviewed": true,
+  "reviewer": "marvin-ground-truth-20261215"
+ },
+ "calmyd": {
+  "drug": "Cal Mg D",
+  "reviewed": true,
+  "reviewer": "marvin-ground-truth-20261215"
+ },
+ "condicue": {
+  "drug": "Candicure",
+  "reviewed": true,
+  "reviewer": "marvin-ground-truth-20261215"
  }
 }
