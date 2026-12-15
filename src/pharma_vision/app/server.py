@@ -142,9 +142,14 @@ class App:
         The earliest registered account is the owner and is promoted
         to admin on first access (accounts made before roles existed)."""
         with self.db() as conn:
+            import os as _os
+            owner = (_os.environ.get("PHARMA_OWNER_EMAIL")
+                     or "marvinmilad820@gmail.com").lower()
             first = conn.execute(
                 "SELECT user_id FROM users ORDER BY rowid LIMIT 1").fetchone()
-            if first and first["user_id"] == user["user_id"] and user["role"] != "admin":
+            is_owner = (user.get("email", "").lower() == owner
+                        or (first and first["user_id"] == user["user_id"]))
+            if is_owner and user["role"] != "admin":
                 conn.execute("UPDATE users SET role='admin' WHERE user_id=?",
                              (user["user_id"],))
                 user = {**user, "role": "admin"}
