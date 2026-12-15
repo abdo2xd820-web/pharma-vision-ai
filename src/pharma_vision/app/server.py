@@ -141,6 +141,7 @@ class App:
         """Owner dashboard: users, support, learned aliases, reading log.
         The earliest registered account is the owner and is promoted
         to admin on first access (accounts made before roles existed)."""
+        user = dict(user)  # sqlite Row has no .get
         with self.db() as conn:
             import os as _os
             owner = (_os.environ.get("PHARMA_OWNER_EMAIL")
