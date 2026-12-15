@@ -699,6 +699,30 @@ class App:
             return 413, {"error": "image too large"}
         t0 = _time.time()
         readings = payload.get("readings") or []
+        # Reading memory: same image from same user returns instantly
+        # without re-calling providers (faster + saves free quota).
+        # Only a hash + result are kept, never the image itself.
+        import hashlib as _hash, json as _json
+        image_hash = _hash.sha256(image).hexdigest()
+        if not readings:
+            try:
+                with self.db() as conn:
+                    conn.execute(
+                        "CREATE TABLE IF NOT EXISTS reading_cache ("
+                        "user_id TEXT NOT NULL, image_hash TEXT NOT NULL,"
+                        "result_json TEXT NOT NULL, created_at TEXT NOT NULL,"
+                        "PRIMARY KEY (user_id, image_hash))")
+                    row = conn.execute(
+                        "SELECT result_json FROM reading_cache"
+                        " WHERE user_id=? AND image_hash=?",
+                        (user["user_id"], image_hash)).fetchone()
+                if row:
+                    cached = _json.loads(row[0])
+                    cached["cached"] = True
+                    cached["elapsed_s"] = round(_time.time() - t0, 2)
+                    return 200, cached
+            except Exception:
+                pass
         if not readings:
             from .providers_env import fetch_readings
             readings = fetch_readings(image)
@@ -708,16 +732,28 @@ class App:
                               index_path=self.config.name_index_path)
         result["report"] = pharmacist_report(result)
         result["elapsed_s"] = round(_time.time() - t0, 2)
-        try:  # learning log: raw lines only, no image/identifiers
-            import json as _json
+        result["cached"] = False
+        try:  # learning log + reading memory; no image/identifiers kept
             from datetime import datetime, timezone
+            now = datetime.now(timezone.utc).isoformat()
             with self.db() as conn:
                 conn.execute(
                     "INSERT INTO reading_log(user_id,raw_lines,created_at)"
                     " VALUES (?,?,?)",
                     (user["user_id"],
                      _json.dumps([i["raw"] for i in result["items"]])[:4000],
-                     datetime.now(timezone.utc).isoformat()))
+                     now))
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS reading_cache ("
+                    "user_id TEXT NOT NULL, image_hash TEXT NOT NULL,"
+                    "result_json TEXT NOT NULL, created_at TEXT NOT NULL,"
+                    "PRIMARY KEY (user_id, image_hash))")
+                conn.execute(
+                    "INSERT OR REPLACE INTO reading_cache"
+                    "(user_id,image_hash,result_json,created_at)"
+                    " VALUES (?,?,?,?)",
+                    (user["user_id"], image_hash,
+                     _json.dumps(result)[:200000], now))
         except Exception:
             pass
         return 200, result
@@ -739,6 +775,12 @@ class App:
                 " ON CONFLICT(ink) DO UPDATE SET drug=excluded.drug,"
                 " confirmations=confirmations+1, last_seen=excluded.last_seen",
                 (ink, drug, now, now))
+            # New learning must show on re-reads, not stale cache.
+            try:
+                conn.execute("DELETE FROM reading_cache WHERE user_id=?",
+                             (user["user_id"],))
+            except Exception:
+                pass
         return 201, {"learned": ink, "drug": drug}
 
     def regions(self, user, prescription_id: str) -> tuple[int, dict]:
