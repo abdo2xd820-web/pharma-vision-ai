@@ -338,8 +338,13 @@ def _load_index(path: str):
             return _cache[cache_key]
         index, status = None, "corrupt"
         try:
-            with open(path, "r", encoding="utf-8") as handle:
-                raw = json.load(handle)
+            if str(path).endswith(".gz"):
+                import gzip as _gz
+                with _gz.open(path, "rt", encoding="utf-8") as handle:
+                    raw = json.load(handle)
+            else:
+                with open(path, "r", encoding="utf-8") as handle:
+                    raw = json.load(handle)
             if isinstance(raw, dict) and \
                     0 < len(raw) <= MAX_INDEX_ENTRIES:
                 built = NameIndex(raw)
