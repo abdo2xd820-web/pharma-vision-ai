@@ -403,6 +403,9 @@ def _score(query, name_norm, cand, form, strength, context_hint,
     score = similarity
     evidence = {"name_similarity": round(visual, 3),
                 "phonetic_similarity": round(phonetic, 3)}
+    if query and query == name_norm:
+        score = max(score, 0.97)
+        evidence["exact_name"] = True
     if isinstance(form, str) and form.strip():
         wanted = _FORM_SYNONYMS.get(form.strip().lower()[:32],
                                     form.strip().lower()[:32])
@@ -662,7 +665,14 @@ def retrieve(raw_text: str, form: str | None = None,
     index_path: unset -> PHARMA_NAME_INDEX env var; None -> seed only;
     a path -> that index file (fail-safe to seed, see index_status).
     """
-    query = _norm(raw_text)[:MAX_QUERY_LEN]
+    # Strength digits (20mg) must not pollute name matching: "flutin 20mg"
+    # ranked Rutin 200Mg above Flutin. Strip them; keep as strength hint.
+    import re as _re
+    _m = _re.search(r"(\d+(?:\.\d+)?)\s*(mg|gm|g|ml|mcg)", raw_text or "", _re.I)
+    if _m and not strength:
+        strength = _m.group(1) + _m.group(2).lower()
+    _clean = _re.sub(r"\d+(?:\.\d+)?\s*(mg|gm|g|ml|mcg)?\b", " ", raw_text or "", flags=_re.I)
+    query = _norm(_clean)[:MAX_QUERY_LEN] or _norm(raw_text)[:MAX_QUERY_LEN]
     if index_path is _UNSET:
         index_path = os.environ.get("PHARMA_NAME_INDEX") or None
     index, index_status = None, "not_configured"
