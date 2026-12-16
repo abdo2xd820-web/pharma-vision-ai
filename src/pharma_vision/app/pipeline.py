@@ -8,6 +8,7 @@ from .hard_line import assign_bboxes
 from .ensemble import combine_readings
 from .retrieval import retrieve
 from .analysis import analyze_line
+from .context import apply_context
 
 def run_pipeline(image_bytes, readings, *, index_path=None,
                  real_patient=False, paid_privacy_confirmed=False):
@@ -32,11 +33,12 @@ def run_pipeline(image_bytes, readings, *, index_path=None,
                       "candidates": r["candidates"][:3],
                       "confirmed": False,
                       "requires_pharmacist_review": True})
+    ctx = apply_context(items)
     for item in items:
         item["analysis"] = analyze_line(item["raw"], item["candidates"])
     assign_bboxes(items, regions["regions"])
     return {"quality": quality, "regions": regions["regions"],
-            "items": items, "providers_used": consensus["providers_used"],
+            "items": items, "context": ctx, "providers_used": consensus["providers_used"],
             "providers_refused": consensus["providers_refused"],
             "total_cost_usd": consensus["total_cost_usd"],
             "scope_note": "Free-tier ensemble; no candidate confirmed; pharmacist review required."}
