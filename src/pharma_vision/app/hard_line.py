@@ -125,3 +125,25 @@ def reread_hard_lines(image_bytes, items, reader, *,
     return {"hard_lines": results,
             "scope_note": "Cropped re-read evidence only; no candidate "
                           "confirmed; pharmacist chooses."}
+
+
+def assign_bboxes(items, regions):
+    """Attach region bboxes to items by vertical order.
+
+    Consensus lines arrive roughly top-to-bottom as read; detected
+    regions are top-to-bottom by construction. When counts differ,
+    map proportionally by position. This is an approximation labelled
+    in evidence (bbox_source=region_order), never exact alignment.
+    """
+    boxes = [r["bbox"] for r in sorted(regions, key=lambda r: r["bbox"]["y"])
+             if isinstance(r, dict) and isinstance(r.get("bbox"), dict)]
+    if not boxes or not items:
+        return items
+    for i, item in enumerate(items):
+        if item.get("bbox"):
+            continue
+        pos = i / max(1, len(items) - 1) if len(items) > 1 else 0
+        idx = min(len(boxes) - 1, round(pos * (len(boxes) - 1)))
+        item["bbox"] = boxes[idx]
+        item["bbox_source"] = "region_order_approx"
+    return items
