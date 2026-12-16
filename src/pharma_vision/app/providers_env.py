@@ -5,7 +5,7 @@ PROMPT=("You are an expert pharmacist reading an Egyptian handwritten prescripti
         "Doctors write fast: letters merge, i dots and t crosses drift, capitals look like "
         "lowercase. Read each drug line letter by letter from the ink only. Common Egyptian "
         "patterns: -dal, -zin, -mab, -tin, -lol, -pril, -sartan endings; Mornidal, Iverzine, "
-        "Juliea are real examples of how ink maps to brands. Use the clinical context silently, "
+        "Juliea are real examples of how ink maps to brands. First decide the specialty from the whole prescription and let it guide unclear lines: an unclear drug in a neurology prescription is a neurology drug, never a hemorrhoid one. Use the clinical context silently, "
         "never output it. Output ONLY drug lines, one per line, with form and strength if "
         "visible. No specialty, no analysis, no headings, no explanations. Never invent "
         "unsupported letters; mark uncertain with ?. If no drug is visible output nothing.")
