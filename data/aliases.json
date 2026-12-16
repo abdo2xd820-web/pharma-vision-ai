@@ -73,5 +73,35 @@
   "drug": "Methylprednisolone",
   "reviewed": false,
   "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "maxgalin": {
+  "drug": "Pregabalin",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "emeset": {
+  "drug": "Ondansetron",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "sompraz": {
+  "drug": "Esomeprazole",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "esotab": {
+  "drug": "Esomeprazole",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "tonact": {
+  "drug": "Atorvastatin",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "uprise": {
+  "drug": "Cholecalciferol",
+  "reviewed": false,
+  "reviewer": "rx100-brand-generic-unreviewed"
  }
 }
