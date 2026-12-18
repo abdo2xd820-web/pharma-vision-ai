@@ -35,6 +35,9 @@ def fetch_readings(image: bytes) -> list:
         jobs.append(("cloudflare_llama_vision_free",
             f"https://api.cloudflare.com/client/v4/accounts/{(os.environ.get('CF_ACCOUNT_ID') or os.environ.get('cloudflareid'))}/ai/run/@cf/meta/llama-3.2-11b-vision-instruct",
             (os.environ.get("CLOUDFLARE_API_TOKEN") or os.environ.get("cloudflare")),{"messages":msg}))
+    if (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")):
+        jobs.append(("openai_gpt","https://api.openai.com/v1/chat/completions",
+                     (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")),{"model":"gpt-5-mini","messages":msg}))
     def run(job):
         name,url,key,payload=job
         try:
