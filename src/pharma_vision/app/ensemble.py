@@ -121,7 +121,7 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
         used.append(r)
     WEIGHT={"gemini_free":3,"gemini_free_pass2":2,"openrouter_muse_ember_free":2,
             "groq_qwen_free":1,"cloudflare_llama_vision_free":1}
-    votes=Counter(); providers_of={}
+    votes=Counter(); providers_of={}; first_seen={}
     for r in used:
         for line in r.get("lines",[]):
             key=_norm(line)
@@ -137,8 +137,12 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
                     match=existing; break
             key=match or key
             votes[key]+=WEIGHT.get(r["provider"],1); providers_of.setdefault(key,set()).add(r["provider"])
+            if key not in first_seen:
+                # prescription order: Gemini pass order first, then others
+                prio={"gemini_free":0,"gemini_free_pass2":1}.get(r["provider"],2)
+                first_seen[key]=(prio,len(first_seen))
     lines=[]
-    for key,count in votes.most_common():
+    for key,count in sorted(votes.items(), key=lambda kv: first_seen[kv[0]]):
         # marvin 2026-12-18: 3-item prescription returned 6+ invented items.
         # Keep only lines Gemini saw (weight 3) or >=2 providers agreed on.
         if count < 3:
