@@ -121,6 +121,14 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
         used.append(r)
     WEIGHT={"gemini_free":3,"gemini_free_pass2":2,"openrouter_muse_ember_free":2,
             "groq_qwen_free":1,"cloudflare_llama_vision_free":1,"openai_gpt":3}
+    # marvin 2026-12-18: readings arrive in provider completion order, so
+    # whichever model answered first set the canonical spelling of a
+    # fuzzy-merged line and the prescription order. After OpenAI was added
+    # its faster, worse spelling (Noval/Mosedin) replaced Gemini's correct
+    # one (Novaldol/Mesedin). Process primaries in a fixed order instead:
+    # Gemini first, then OpenAI, then the second Gemini pass.
+    PRIORITY={"gemini_free":0,"openai_gpt":1,"gemini_free_pass2":2}
+    used=sorted(used,key=lambda r:PRIORITY.get(r["provider"],3))
     votes=Counter(); providers_of={}; first_seen={}
     for r in used:
         for line in r.get("lines",[]):
@@ -137,8 +145,9 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
                     match=existing; break
             key=match or key
             votes[key]+=WEIGHT.get(r["provider"],1); providers_of.setdefault(key,set()).add(r["provider"])
-            # prescription order: position in Gemini's reading
-            if r["provider"] in ("gemini_free","openai_gpt"):
+            # prescription order: position in the first primary's reading
+            # (Gemini, per PRIORITY above); later primaries never overwrite.
+            if r["provider"] in ("gemini_free","openai_gpt") and key not in first_seen:
                 first_seen[key]=(0, r["lines"].index(line) if line in r["lines"] else 99)
             elif key not in first_seen:
                 first_seen[key]=(1, len(first_seen))
