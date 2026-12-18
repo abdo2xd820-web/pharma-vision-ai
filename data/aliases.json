@@ -128,5 +128,35 @@
   "drug": "Norhinose",
   "reviewed": false,
   "reviewer": "marvin-sample-20261218"
+ },
+ "novaldal": {
+  "drug": "Novaldol",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
+ },
+ "novaldol": {
+  "drug": "Novaldol",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
+ },
+ "nasinose": {
+  "drug": "Norhinose",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
+ },
+ "nasinose resp": {
+  "drug": "Norhinose",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
+ },
+ "venxane": {
+  "drug": "Venaxan",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
+ },
+ "venxan": {
+  "drug": "Venaxan",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
  }
 }
