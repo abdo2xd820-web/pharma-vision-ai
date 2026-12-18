@@ -37,7 +37,7 @@ def fetch_readings(image: bytes) -> list:
             (os.environ.get("CLOUDFLARE_API_TOKEN") or os.environ.get("cloudflare")),{"messages":msg}))
     if (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")):
         jobs.append(("openai_gpt","https://api.openai.com/v1/chat/completions",
-                     (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")),{"model":"gpt-5-mini","messages":msg}))
+                     (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")),{"model":"gpt-4o-mini","messages":msg}))
     def run(job):
         name,url,key,payload=job
         try:
