@@ -103,5 +103,25 @@
   "drug": "Cholecalciferol",
   "reviewed": false,
   "reviewer": "rx100-brand-generic-unreviewed"
+ },
+ "thiotac": {
+  "drug": "Thiotacid",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
+ },
+ "thiotacid compound": {
+  "drug": "Thiotacid Compound",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
+ },
+ "norhinose nasal": {
+  "drug": "Norhinose",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
+ },
+ "movelex": {
+  "drug": "Movelex",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
  }
 }
