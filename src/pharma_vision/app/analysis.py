@@ -38,7 +38,7 @@ def analyze_line(raw, candidates, context_text=""):
     return {
         "literal": raw,
         "candidate": top["name"] if top else None,
-        "ingredient": top.get("ingredient") if top else None,
+        "ingredient": (", ".join((top.get("ingredient") or "").split(",")[:2]).strip()[:80] or None) if top else None,
         "form": form,
         "strength": f"{strength.group(1)}{strength.group(2).lower()}" if strength else None,
         "frequency": (FREQ.search(text).group(1) if FREQ.search(text) else None),
