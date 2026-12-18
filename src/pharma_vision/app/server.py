@@ -753,7 +753,7 @@ class App:
         # without re-calling providers (faster + saves free quota).
         # Only a hash + result are kept, never the image itself.
         import hashlib as _hash, json as _json
-        image_hash = _hash.sha256(image).hexdigest()
+        image_hash = _hash.sha256(b"v20261219"+image).hexdigest()
         if not readings:
             try:
                 with self.db() as conn:
