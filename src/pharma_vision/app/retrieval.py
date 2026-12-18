@@ -591,10 +591,13 @@ def _select(pool):
             break
         if per_key[item["norm"]] >= MAX_PER_NAME_KEY:
             continue
+        if item["cand"]["name"].lower() in per_key:
+            continue
         if per_group[item["group"]] >= MAX_PER_INGREDIENT_GROUP:
             continue
         selected.append(item)
         per_key[item["norm"]] += 1
+        per_key[item["cand"]["name"].lower()] += 1
         per_group[item["group"]] += 1
     return selected
 
