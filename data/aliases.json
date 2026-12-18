@@ -123,5 +123,15 @@
   "drug": "Movelex",
   "reviewed": false,
   "reviewer": "marvin-sample-20261218"
+ },
+ "vorinose": {
+  "drug": "Norhinose",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
+ },
+ "norhinose nasal sp": {
+  "drug": "Norhinose",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261218"
  }
 }
