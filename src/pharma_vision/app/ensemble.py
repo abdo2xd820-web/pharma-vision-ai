@@ -120,7 +120,7 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
             refused.append({"provider":r["provider"],"reason":"free_tier_real_patient_refused"}); continue
         used.append(r)
     WEIGHT={"gemini_free":3,"gemini_free_pass2":2,"openrouter_muse_ember_free":2,
-            "groq_qwen_free":1,"cloudflare_llama_vision_free":1}
+            "groq_qwen_free":1,"cloudflare_llama_vision_free":1,"openai_gpt":3}
     votes=Counter(); providers_of={}; first_seen={}
     for r in used:
         for line in r.get("lines",[]):
