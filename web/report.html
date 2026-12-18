@@ -60,6 +60,12 @@ async function learn(ink,drug,btn){const r=await fetch('/api/v1/learn',{method:'
  headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
  body:JSON.stringify({ink,drug})});
  btn.textContent=r.ok?'اتعلمها ✅ '+drug:'خطأ';}
+async function learnCustom(ink,btn){const inp=btn.parentElement.querySelector('input');
+ const drug=inp.value.trim();if(!drug){inp.focus();return}
+ const r=await fetch('/api/v1/learn',{method:'POST',
+ headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOKEN},
+ body:JSON.stringify({ink,drug})});
+ btn.textContent=r.ok?'اتعلمها ✅ '+drug:'خطأ';}
 const EDDB="https://eservices.edaegypt.gov.eg/EDASearch/SearchRegDrugs.aspx";
 $('go').onclick=async()=>{
  const file=$('f').files[0];
@@ -86,6 +92,7 @@ $('go').onclick=async()=>{
    ${it.analysis?`<div class="score">🧪 ${[it.analysis.ingredient,it.analysis.form,it.analysis.strength].filter(Boolean).slice(0,3).join(' • ')}</div>`:''}
    <span class="badge">${it.state==='ambiguous_abstain'?I18N[LANG].amb:I18N[LANG].rev}</span>
    <div class="cand">${it.candidates.map(c=>`<button class="ghost" style="padding:6px 12px;font-size:14px" onclick="learn('${it.raw.replace(/'/g,'')}','${c.name.replace(/'/g,'')}',this)">${c.name} <span class="score">(${c.score})</span> ✓</button>`).join(' ')||I18N[LANG].none}</div>
+   <div style="margin-top:8px;display:flex;gap:6px"><input placeholder="الاسم الصح لو المقترحات غلط" style="flex:1;padding:8px;border-radius:8px"><button class="ghost" onclick="learnCustom('${it.raw.replace(/'/g,'')}',this)">علّمه الصح ✓</button></div>
    ${it.candidates[0]?`<a target="_blank" href="${EDDB}#trade=${encodeURIComponent(it.candidates[0].name)}">تحقق على هيئة الدواء ↗</a>`:''}
    </div>`).join('');
  }catch(e){$('status').textContent='خطأ: '+e.message}
