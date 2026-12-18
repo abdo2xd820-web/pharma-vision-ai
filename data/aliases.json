@@ -158,5 +158,40 @@
   "drug": "Venaxan",
   "reviewed": false,
   "reviewer": "marvin-sample-20261218"
+ },
+ "mebelex": {
+  "drug": "Movelex",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261219"
+ },
+ "mevelex": {
+  "drug": "Movelex",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261219"
+ },
+ "monelex": {
+  "drug": "Movelex",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261219"
+ },
+ "kembalta": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261219"
+ },
+ "kembalta 30": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261219"
+ },
+ "kembalta 30 1 daily": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261219"
+ },
+ "ketobalta": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261219"
  }
 }
