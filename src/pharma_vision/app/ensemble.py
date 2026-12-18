@@ -139,6 +139,10 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
             votes[key]+=WEIGHT.get(r["provider"],1); providers_of.setdefault(key,set()).add(r["provider"])
     lines=[]
     for key,count in votes.most_common():
+        # marvin 2026-12-18: 3-item prescription returned 6+ invented items.
+        # Keep only lines Gemini saw (weight 3) or >=2 providers agreed on.
+        if count < 3:
+            continue
         lines.append({"text":key,"votes":count,"providers":sorted(providers_of[key]),
                       "agreement":"consensus" if len(providers_of[key])>=2 else "single_source",
                       "requires_pharmacist_review":True})
