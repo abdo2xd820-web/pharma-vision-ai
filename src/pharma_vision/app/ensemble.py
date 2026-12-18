@@ -138,7 +138,7 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
             key=match or key
             votes[key]+=WEIGHT.get(r["provider"],1); providers_of.setdefault(key,set()).add(r["provider"])
             # prescription order: position in Gemini's reading
-            if r["provider"]=="gemini_free":
+            if r["provider"] in ("gemini_free","openai_gpt"):
                 first_seen[key]=(0, r["lines"].index(line) if line in r["lines"] else 99)
             elif key not in first_seen:
                 first_seen[key]=(1, len(first_seen))
