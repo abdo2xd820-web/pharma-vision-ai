@@ -19,7 +19,7 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import threading as _threading
-_ENSEMBLE_SLOTS = _threading.BoundedSemaphore(4)  # load guard
+_ENSEMBLE_SLOTS = _threading.BoundedSemaphore(2)  # load guard
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -1179,6 +1179,9 @@ def make_handler(app: App):
                         "message": "السيرفر مشغول دلوقتي، جرّب بعد ثواني"})
                 try:
                     return self._send(*app.ensemble_report(user, payload))
+                except Exception:
+                    return self._send(500, {"error": "reading failed",
+                        "message": "حصلت مشكلة في القراءة، جرّب تاني"})
                 finally:
                     _ENSEMBLE_SLOTS.release()
             if path == "/api/v1/candidates":
