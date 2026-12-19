@@ -45,7 +45,10 @@ def alias_candidate(raw_text, aliases):
         entry = aliases.get(" ".join(parts))
     if not entry:
         return None
-    return {"name": entry["drug"], "score": 0.95 if entry["reviewed"] else 0.8,
+    # A pharmacist's own correction outranks fuzzy index guesses
+    # (which reach ~0.82) even before a second confirmation, while
+    # staying below reviewed entries and never auto-confirmed.
+    return {"name": entry["drug"], "score": 0.95 if entry["reviewed"] else 0.9,
             "confirmed": False, "requires_pharmacist_review": True,
             "evidence": {"pharmacist_alias": True,
                          "alias_reviewed": entry["reviewed"]}}
