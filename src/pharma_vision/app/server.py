@@ -843,9 +843,10 @@ class App:
                 " confirmations=confirmations+1, last_seen=excluded.last_seen",
                 (ink, drug, now, now))
             # New learning must show on re-reads, not stale cache.
+            # Clear every user's cache: a correction by one pharmacist
+            # must reach everyone, not only the account that taught it.
             try:
-                conn.execute("DELETE FROM reading_cache WHERE user_id=?",
-                             (user["user_id"],))
+                conn.execute("DELETE FROM reading_cache")
             except Exception:
                 pass
         return 201, {"learned": ink, "drug": drug}
