@@ -193,5 +193,15 @@
   "drug": "Karbalta",
   "reviewed": false,
   "reviewer": "marvin-sample-20261219"
+ },
+ "mimimex": {
+  "drug": "Calmi Mix",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261219"
+ },
+ "mimix": {
+  "drug": "Calmi Mix",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261219"
  }
 }
