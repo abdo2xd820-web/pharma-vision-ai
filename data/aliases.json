@@ -197,7 +197,7 @@
  "mimimex": {
   "drug": "Calmi Mix",
   "reviewed": false,
-  "reviewer": "marvin-sample-20261219"
+  "reviewer": "marvin-sample-20261220"
  },
  "mimix": {
   "drug": "Calmi Mix",
@@ -261,6 +261,16 @@
  },
  "argina": {
   "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "anytimex": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "kewbalta": {
+  "drug": "Karbalta",
   "reviewed": false,
   "reviewer": "marvin-sample-20261220"
  }
