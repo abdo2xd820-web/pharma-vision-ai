@@ -24,10 +24,10 @@ def fetch_readings(image: bytes) -> list:
     jobs=[]
     if (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")):
         jobs.append(("gemini_free","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                     (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),{"model":"gemini-3.5-flash-lite","messages":msg}))
+                     (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),{"model":"gemini-3.5-flash-lite","messages":msg,"temperature":0}))
     if (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")):
         jobs.append(("openai_gpt","https://api.openai.com/v1/chat/completions",
-                     (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")),{"model":"gpt-4o-mini","messages":msg}))
+                     (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")),{"model":"gpt-4o-mini","messages":msg,"temperature":0}))
     def run(job):
         name,url,key,payload=job
         try:
@@ -40,7 +40,7 @@ def fetch_readings(image: bytes) -> list:
     if (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")):
         jobs.append(("gemini_free_pass2","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
                      (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),
-                     {"model":"gemini-3.5-flash-lite","messages":msg,"temperature":0.4}))
+                     {"model":"gemini-3.5-flash-lite","messages":msg,"temperature":0.2}))
     readings=[]
     with ThreadPoolExecutor(max_workers=5) as ex:
         futs=[ex.submit(run,j) for j in jobs]
@@ -61,7 +61,7 @@ def read_crop(crop: bytes, prompt: str) -> str:
         {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{b64}"}}]}]
     try:
         out = _call("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                    key, {"model": "gemini-3.5-flash-lite", "messages": msg})
+                    key, {"model": "gemini-3.5-flash-lite", "messages": msg, "temperature": 0})
         return out["choices"][0]["message"]["content"]
     except Exception:
         return ""
