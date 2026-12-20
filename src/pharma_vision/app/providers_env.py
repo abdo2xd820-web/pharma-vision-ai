@@ -24,7 +24,7 @@ def fetch_readings(image: bytes) -> list:
     jobs=[]
     if (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")):
         jobs.append(("gemini_free","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                     (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),{"model":"gemini-3.5-flash-lite","messages":msg}))
+                     (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),{"model":"gemini-2.5-flash","messages":msg}))
     if (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")):
         jobs.append(("openai_gpt","https://api.openai.com/v1/chat/completions",
                      (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")),{"model":"gpt-4o-mini","messages":msg}))
