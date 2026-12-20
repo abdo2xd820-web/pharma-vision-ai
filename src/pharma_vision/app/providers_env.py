@@ -25,16 +25,6 @@ def fetch_readings(image: bytes) -> list:
     if (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")):
         jobs.append(("gemini_free","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
                      (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),{"model":"gemini-3.5-flash-lite","messages":msg}))
-    if (os.environ.get("OPENROUTER_API_KEY") or os.environ.get("router")):
-        jobs.append(("openrouter_muse_ember_free","https://openrouter.ai/api/v1/chat/completions",
-                     (os.environ.get("OPENROUTER_API_KEY") or os.environ.get("router")),{"model":"meta/muse-ember-1.1:free","messages":msg}))
-    if (os.environ.get("GROQ_API_KEY") or os.environ.get("groq")):
-        jobs.append(("groq_qwen_free","https://api.groq.com/openai/v1/chat/completions",
-                     (os.environ.get("GROQ_API_KEY") or os.environ.get("groq")),{"model":"qwen/qwen3.8-27b","messages":msg}))
-    if (os.environ.get("CLOUDFLARE_API_TOKEN") or os.environ.get("cloudflare")) and (os.environ.get("CF_ACCOUNT_ID") or os.environ.get("cloudflareid")):
-        jobs.append(("cloudflare_llama_vision_free",
-            f"https://api.cloudflare.com/client/v4/accounts/{(os.environ.get('CF_ACCOUNT_ID') or os.environ.get('cloudflareid'))}/ai/run/@cf/meta/llama-3.2-11b-vision-instruct",
-            (os.environ.get("CLOUDFLARE_API_TOKEN") or os.environ.get("cloudflare")),{"messages":msg}))
     if (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")):
         jobs.append(("openai_gpt","https://api.openai.com/v1/chat/completions",
                      (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")),{"model":"gpt-4o-mini","messages":msg}))
