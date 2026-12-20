@@ -398,8 +398,8 @@ def _score(query, name_norm, cand, form, strength, context_hint,
     visual = difflib.SequenceMatcher(None, query, name_norm).ratio()
     phonetic = _phonetic_similarity(query, name_norm)
     # Doctors write by sound: phonetic evidence can lift a candidate,
-    # never above visual+0.15, and is labelled in evidence.
-    similarity = max(visual, min(phonetic, visual + 0.15))
+    # never above visual+0.05, and is labelled in evidence.
+    similarity = max(visual, min(phonetic, visual + 0.05))
     score = similarity
     evidence = {"name_similarity": round(visual, 3),
                 "phonetic_similarity": round(phonetic, 3)}
