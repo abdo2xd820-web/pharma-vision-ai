@@ -162,7 +162,7 @@
  "mebelex": {
   "drug": "Movelex",
   "reviewed": false,
-  "reviewer": "marvin-sample-20261219"
+  "reviewer": "marvin-sample-20261220"
  },
  "mevelex": {
   "drug": "Movelex",
@@ -177,7 +177,7 @@
  "kembalta": {
   "drug": "Karbalta",
   "reviewed": false,
-  "reviewer": "marvin-sample-20261219"
+  "reviewer": "marvin-sample-20261220"
  },
  "kembalta 30": {
   "drug": "Karbalta",
@@ -203,5 +203,25 @@
   "drug": "Calmi Mix",
   "reviewed": false,
   "reviewer": "marvin-sample-20261219"
+ },
+ "kembarita": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "milimax": {
+  "drug": "Calmi Mix",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "anytmia": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "anyma": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
  }
 }
