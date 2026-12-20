@@ -223,5 +223,35 @@
   "drug": "Enzymax",
   "reviewed": false,
   "reviewer": "marvin-sample-20261220"
+ },
+ "kembelta": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "kombilta": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "neimex": {
+  "drug": "Calmi Mix",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "amyrix": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "argimia": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
+ },
+ "argimiia": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-sample-20261220"
  }
 }
