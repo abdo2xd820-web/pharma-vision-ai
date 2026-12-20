@@ -103,10 +103,29 @@ def read_with_gateway(gateway, provider, image_b64, api_key, *,
         data = transport(url, payload, api_key)
     return parse_vision_response(provider, data)
 
-FORM_WORDS={"tab","tabs","tablet","cap","caps","capsule","sup","supp","syrup","amp","vial","cream","oint","gel","drops","sachet","r"}
+FORM_WORDS={"tab","tabs","tablet","cap","caps","capsule","sup","supp","syrup","amp","vial","cream","oint","gel","drops","sachet","r",
+ # dose/frequency tokens: marvin 2026-12-20, the same Movelex line arrived as
+ # "mebelex odma 1 daily" from one primary and "mevelex" from the other; the
+ # dose suffix kept them from merging, so Movelex showed twice and the
+ # suffixed spelling matched Bebelac. Strip dose/frequency before merging.
+ "mg","gm","g","ml","mcg","iu","daily","od","bd","tds","qid","odma","once","twice","morning","night","x"}
 def _norm(s):
     words=re.sub(r"[^a-z0-9 ]","",s.lower()).split()
-    return " ".join(w for w in words if w not in FORM_WORDS).strip()
+    return " ".join(w for w in words if w not in FORM_WORDS and not w.isdigit()).strip()
+def _variant(s):
+    # canonical text keeps strength (conventin 300, augmentin 1 gm) but drops
+    # frequency words that wreck retrieval (mebelex odma 1 daily -> mebelex)
+    words=re.sub(r"[^a-z0-9 ]","",s.lower()).split()
+    out=[]
+    for i,w in enumerate(words):
+        if w in ("daily","od","bd","tds","qid","odma","once","twice","morning","night","x"):
+            continue
+        if w.isdigit() and int(w)<10 and not (i+1<len(words) and words[i+1] in ("mg","gm","g","ml","mcg","iu")):
+            continue
+        if w in FORM_WORDS and w not in ("mg","gm","g","ml","mcg","iu"):
+            continue
+        out.append(w)
+    return " ".join(out).strip()
 def _sim(a,b):
     import difflib
     return difflib.SequenceMatcher(None,a,b).ratio()
@@ -129,26 +148,42 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
     # Gemini first, then OpenAI, then the second Gemini pass.
     PRIORITY={"gemini_free":0,"openai_gpt":1,"gemini_free_pass2":2}
     used=sorted(used,key=lambda r:PRIORITY.get(r["provider"],3))
-    votes=Counter(); providers_of={}; first_seen={}
+    votes=Counter(); providers_of={}; first_seen={}; variants={}; variant_prio={}
     for r in used:
-        for line in r.get("lines",[]):
+        for pos,line in enumerate(r.get("lines",[])):
             key=_norm(line)
             if not key or len(key.split())>4 or len(key)<3: continue
             if key in ("each","daily","weekly","once","twice","morning","night","after food","before food","date","time","contact","advice","investigations","follow up"): continue
             if any(w in key for w in ("transcrib","handwritten","unclear names","drug names","prescription","following","here are","specialty","inference","drug lines","final output","reexamine","ink analysis","no drug","rest at home","general practice","emergency medicine","lifestylerehabdiet","lets ","so it is","xray","x ray","investigat","advice","avoid ","follow up","review after","usg ","ecg","cbc","blood test","urine test","bed rest","therapy","examination","diagnosis","history","complaints","allergies","screening","provisional","exercise","fomentation","diet","review ","fu x")): continue
             key=key.replace(" unclear","").replace("unclear ","").strip()
             if not key: continue
-            # merge near-identical lines across passes (fuzzy consensus)
-            match=None
+            # merge near-identical lines across passes (fuzzy consensus).
+            # Best match, not first; first-token similarity counts too, so a
+            # line read with a trailing word still merges with the bare name.
+            match=None; best=0.72
             for existing in list(votes):
-                if _sim(key,existing)>=0.72:
-                    match=existing; break
+                score=max(_sim(key,existing),
+                          _sim(key.split()[0],existing.split()[0]))
+                # same slot in the prescription = same line, even when the
+                # two primaries spell it far apart (anyma / enzymax, 0.67):
+                # without this both survive as separate single-source items.
+                if first_seen.get(existing,(9,99))[1]==pos:
+                    score=max(score,0.72) if score>=0.55 else score
+                if score>=best:
+                    match=existing; best=score
             key=match or key
+            variants.setdefault(key,Counter())[_variant(line)]+=1
+            vp=variant_prio.setdefault(key,{})
+            vp[_variant(line)]=min(vp.get(_variant(line),9),PRIORITY.get(r["provider"],3))
+            # one provider, one vote per line: a model listing the same drug
+            # twice must not double-count or duplicate the result.
+            if r["provider"] in providers_of.get(key,set()):
+                continue
             votes[key]+=WEIGHT.get(r["provider"],1); providers_of.setdefault(key,set()).add(r["provider"])
             # prescription order: position in the first primary's reading
             # (Gemini, per PRIORITY above); later primaries never overwrite.
             if r["provider"] in ("gemini_free","openai_gpt") and key not in first_seen:
-                first_seen[key]=(0, r["lines"].index(line) if line in r["lines"] else 99)
+                first_seen[key]=(0, pos)
             elif key not in first_seen:
                 first_seen[key]=(1, len(first_seen))
     lines=[]
@@ -157,7 +192,14 @@ def combine_readings(readings, *, real_patient=False, paid_privacy_confirmed=Fal
         # Keep only lines Gemini saw (weight 3) or >=2 providers agreed on.
         if count < 3:
             continue
-        lines.append({"text":key,"votes":count,"providers":sorted(providers_of[key]),
+        # canonical spelling: the variant the other readings agree with
+        # most (medoid), shortest on a tie -- not whichever came first.
+        vs=variants.get(key,Counter({key:1}))
+        vp=variant_prio.get(key,{})
+        text=max(vs,key=lambda v:(-vp.get(v,9),
+                                  sum(_sim(v,o)*c for o,c in vs.items()),
+                                  len(v)))
+        lines.append({"text":text,"votes":count,"providers":sorted(providers_of[key]),
                       "agreement":"consensus" if len(providers_of[key])>=2 else "single_source",
                       "requires_pharmacist_review":True})
     return {"lines":lines,"providers_used":[r["provider"] for r in used],
