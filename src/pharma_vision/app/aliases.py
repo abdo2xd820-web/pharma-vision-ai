@@ -40,7 +40,8 @@ def alias_candidate(raw_text, aliases):
         forms = {"tab","tabs","cap","caps","sup","supp","syrup","amp",
                  "vial","cream","gel","drops","sachet"}
         parts = key.split()
-        while parts and parts[-1] in forms:
+        while parts and (parts[-1] in forms or any(ch.isdigit() for ch in parts[-1])
+                         or parts[-1] in {"od","odma","daily","mg","gm","ml","1d","odneo"}):
             parts.pop()
         entry = aliases.get(" ".join(parts))
     if not entry:
