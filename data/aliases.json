@@ -308,5 +308,15 @@
   "drug": "Movelex",
   "reviewed": false,
   "reviewer": "marvin-ckd-20261220"
+ },
+ "kembarlta": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261222"
+ },
+ "amyline": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261222"
  }
 }
