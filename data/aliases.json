@@ -273,5 +273,40 @@
   "drug": "Karbalta",
   "reviewed": false,
   "reviewer": "marvin-sample-20261220"
+ },
+ "nimimex": {
+  "drug": "Calmi Mix",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261220"
+ },
+ "milimex": {
+  "drug": "Calmi Mix",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261220"
+ },
+ "mimex": {
+  "drug": "Calmi Mix",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261220"
+ },
+ "anytmix": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261220"
+ },
+ "amymax": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261220"
+ },
+ "aptomix": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261220"
+ },
+ "kevelex": {
+  "drug": "Movelex",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261220"
  }
 }
