@@ -282,7 +282,7 @@
  "milimex": {
   "drug": "Calmi Mix",
   "reviewed": false,
-  "reviewer": "marvin-ckd-20261220"
+  "reviewer": "marvin-ckd-20261224"
  },
  "mimex": {
   "drug": "Calmi Mix",
@@ -326,6 +326,16 @@
  },
  "kenbelta": {
   "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
+ },
+ "antinex": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
+ },
+ "amyril": {
+  "drug": "Enzymax",
   "reviewed": false,
   "reviewer": "marvin-ckd-20261224"
  }
