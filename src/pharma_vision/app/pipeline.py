@@ -39,6 +39,9 @@ def run_pipeline(image_bytes, readings, *, index_path=None,
     assign_bboxes(items, regions["regions"])
     return {"quality": quality, "regions": regions["regions"],
             "items": items, "context": ctx, "providers_used": consensus["providers_used"],
+            "provider_status": [{"provider": r.get("provider"),
+                                 "lines": len(r.get("lines") or []),
+                                 "error": r.get("error")} for r in readings],
             "providers_refused": consensus["providers_refused"],
             "total_cost_usd": consensus["total_cost_usd"],
             "scope_note": "Free-tier ensemble; no candidate confirmed; pharmacist review required."}
