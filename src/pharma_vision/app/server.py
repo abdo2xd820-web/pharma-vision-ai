@@ -753,7 +753,7 @@ class App:
         # without re-calling providers (faster + saves free quota).
         # Only a hash + result are kept, never the image itself.
         import hashlib as _hash, json as _json
-        image_hash = _hash.sha256(b"v20261219"+image).hexdigest()
+        image_hash = _hash.sha256(b"v20261224"+image).hexdigest()
         if not readings:
             try:
                 with self.db() as conn:
@@ -815,12 +815,13 @@ class App:
                     "user_id TEXT NOT NULL, image_hash TEXT NOT NULL,"
                     "result_json TEXT NOT NULL, created_at TEXT NOT NULL,"
                     "PRIMARY KEY (user_id, image_hash))")
-                conn.execute(
+                if result.get("items"):
+                    conn.execute(
                     "INSERT OR REPLACE INTO reading_cache"
-                    "(user_id,image_hash,result_json,created_at)"
-                    " VALUES (?,?,?,?)",
-                    (user["user_id"], image_hash,
-                     _json.dumps(result)[:200000], now))
+                        "(user_id,image_hash,result_json,created_at)"
+                        " VALUES (?,?,?,?)",
+                        (user["user_id"], image_hash,
+                         _json.dumps(result)[:200000], now))
         except Exception:
             pass
         return 200, result
