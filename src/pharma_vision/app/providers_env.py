@@ -1,5 +1,5 @@
 """Server-side provider calls using env keys (Railway Variables)."""
-import base64, json, os, time, urllib.request
+import base64, json, os, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor, wait
 PROMPT=("You are an expert pharmacist reading an Egyptian handwritten prescription. "
         "Doctors write fast: letters merge, i dots and t crosses drift, capitals look like "
@@ -30,24 +30,36 @@ def fetch_readings(image: bytes) -> list:
                      (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")),{"model":"gpt-4o-mini","messages":msg,"temperature":0}))
     def run(job):
         name,url,key,payload=job
-        try:
-            out=_call(url,key,payload)
-            text=(out.get("result") or out)["choices"][0]["message"]["content"]
-            return {"provider":name,"lines":_lines(text)}
-        except Exception as e:
-            return {"provider":name,"lines":[],"error":str(e)[:120]}
-    # Second Gemini pass: independent re-read, consensus strengthens.
-    if (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")):
-        jobs.append(("gemini_free_pass2","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                     (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),
-                     {"model":"gemini-3.5-flash-lite","messages":msg,"temperature":0.2}))
+        for attempt in range(2):
+            try:
+                out=_call(url,key,payload)
+                text=(out.get("result") or out)["choices"][0]["message"]["content"]
+                return {"provider":name,"lines":_lines(text)}
+            except urllib.error.HTTPError as e:
+                # Sanitized status only (http_429 etc.), never the body/key.
+                if e.code in (429,500,502,503) and attempt==0:
+                    time.sleep(4); continue
+                return {"provider":name,"lines":[],"error":f"http_{e.code}"}
+            except Exception as e:
+                if attempt==0:
+                    time.sleep(2); continue
+                return {"provider":name,"lines":[],"error":type(e).__name__}
     readings=[]
     with ThreadPoolExecutor(max_workers=5) as ex:
         futs=[ex.submit(run,j) for j in jobs]
-        done,_=wait(futs,timeout=25)
+        done,_=wait(futs,timeout=40)
         for f in done:
             r=f.result()
             if r: readings.append(r)
+    # Second Gemini pass only as fallback when a primary came back
+    # empty/failed. Running it every time doubled Gemini quota use
+    # and tripped rate limits, which returned zero items.
+    if (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")) and \
+            (len(readings)<len(jobs) or any(not r.get("lines") for r in readings)):
+        readings.append(run(("gemini_free_pass2",
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),
+            {"model":"gemini-3.5-flash-lite","messages":msg,"temperature":0.2})))
     return readings
 
 
