@@ -318,5 +318,15 @@
   "drug": "Enzymax",
   "reviewed": false,
   "reviewer": "marvin-ckd-20261222"
+ },
+ "atymia": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
+ },
+ "kenbelta": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
  }
 }
