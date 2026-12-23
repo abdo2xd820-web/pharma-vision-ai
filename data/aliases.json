@@ -368,5 +368,10 @@
   "drug": "Karbalta",
   "reviewed": false,
   "reviewer": "marvin-ckd-20261224"
+ },
+ "mivalex": {
+  "drug": "Movelex",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
  }
 }
