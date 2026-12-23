@@ -343,5 +343,30 @@
   "drug": "Enzymax",
   "reviewed": false,
   "reviewer": "marvin-ckd-20261224"
+ },
+ "arzmix": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
+ },
+ "apymex": {
+  "drug": "Enzymax",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
+ },
+ "mvchrex": {
+  "drug": "Movelex",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
+ },
+ "nnimix": {
+  "drug": "Calmi Mix",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
+ },
+ "kombiltn": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": "marvin-ckd-20261224"
  }
 }
