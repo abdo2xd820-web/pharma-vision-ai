@@ -8,7 +8,7 @@ PROMPT=("You are an expert pharmacist reading an Egyptian handwritten prescripti
         "Juliea are real examples of how ink maps to brands. First decide the specialty from the whole prescription and let it guide unclear lines: an unclear drug in a neurology prescription is a neurology drug, never a hemorrhoid one. Use the clinical context silently, "
         "never output it. Output ONLY drug lines, one per line, in EXACT top-to-bottom order as written on the prescription, with form and strength if "
         "visible. No specialty, no analysis, no headings, no explanations. Never invent "
-        "unsupported letters; mark uncertain with ?. Never substitute a famous brand (Lyrica, Augmentin) unless every letter is visible. If no drug is visible output nothing.")
+        "unsupported letters; mark uncertain with ?. Never substitute a famous brand (Lyrica, Augmentin, Antinal, Neurimax) unless every letter is visible; these four are the most common false substitutions for unclear supplement lines ending in -mix/-mex, so for such a line transcribe the letters you see instead of naming a famous brand. If no drug is visible output nothing.")
 def _call(url, key, payload):
     req=urllib.request.Request(url,data=json.dumps(payload).encode(),
         headers={"Content-Type":"application/json","User-Agent":"Mozilla/5.0",
