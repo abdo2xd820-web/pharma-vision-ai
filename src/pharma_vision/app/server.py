@@ -791,7 +791,13 @@ class App:
                 if h:
                     item["reread"] = {"raw": h.get("raw_transcription"),
                                       "match": h.get("matched_candidate")}
-                    if h.get("matched_candidate"):
+                    # A pharmacist-taught alias stays first: the cropped
+                    # re-read kept promoting look-alikes (Colimex,
+                    # Kabrita, Cymbalta) over the taught correction.
+                    _alias_first = bool(item["candidates"]) and \
+                        (item["candidates"][0].get("evidence") or {}).get(
+                            "pharmacist_alias")
+                    if h.get("matched_candidate") and not _alias_first:
                         item["candidates"] = sorted(
                             item["candidates"],
                             key=lambda c: c["name"] != h["matched_candidate"])
