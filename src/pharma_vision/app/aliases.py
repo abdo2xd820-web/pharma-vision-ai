@@ -26,6 +26,11 @@ def load_aliases(path=None):
             conn = sqlite3.connect(db)
             for ink, drug, conf in conn.execute(
                     "SELECT ink,drug,confirmations FROM learned_aliases"):
+                # Curated file aliases win: a stray learned row
+                # (mimimex -> Neurimax) must not override the
+                # pharmacist-taught file entry (mimimex -> Calmi Mix).
+                if str(ink).lower().strip() in out:
+                    continue
                 out[str(ink).lower()] = {"drug": drug,
                     "reviewed": conf >= 2, "reviewer": "pharmacist-confirmations"}
             conn.close()
