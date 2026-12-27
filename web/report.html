@@ -356,4 +356,19 @@ function pickDoseDrug(k){
  document.getElementById("cres").scrollIntoView({behavior:"smooth"});
 }
 </script>
+<script>
+// Show expected healthy weight as soon as age is chosen, editable.
+(function(){
+ const T=[[0,3.3],[6,7.9],[12,9.5],[24,12],[36,14.3],[60,18.3],[96,25.6],[120,32.2],[144,40.8],[180,54],[216,63]];
+ function upd(){
+  const months=(+document.getElementById("cageY").value||0)*12+(+document.getElementById("cageM").value||0)+(+document.getElementById("cageD").value||0)/30;
+  if(months<=0)return;
+  let ew=10;for(let i=0;i<T.length-1;i++){if(months>=T[i][0]&&months<=T[i+1][0]){ew=T[i][1]+(T[i+1][1]-T[i][1])*(months-T[i][0])/(T[i+1][0]-T[i][0]);break}}
+  const w=document.getElementById("cweight");
+  w.value=ew.toFixed(1);
+  w.placeholder="الوزن السليم المتوقع "+ew.toFixed(1)+" كيلو — عدّله لو الوزن الفعلي مختلف";
+ }
+ ["cageY","cageM","cageD"].forEach(id=>document.getElementById(id).addEventListener("input",upd));
+})();
+</script>
 </body></html>
