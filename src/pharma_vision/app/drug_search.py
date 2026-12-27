@@ -30,26 +30,31 @@ def _index():
 def _norm(s):
     return re.sub(r"[^a-z0-9\u0600-\u06FF]+", "", (s or "").lower())
 
-def search(q, limit=20):
+def search(q, limit=20, lite=False):
     q = (q or "").strip()
     if len(q) < 2:
         return {"results": []}
     idx = _index()
     nq = _norm(q)
+    global _PRE
+    try: pre=_PRE
+    except NameError:
+        pre=[]
+        for key,e in idx.items():
+            if isinstance(e,dict):
+                name=e.get("display_name") or key
+                pre.append((key,e,name,_norm(key),_norm(name),e.get("arabic_name") or "",
+                            [_norm(i) for i in (e.get("ingredients") or [])]))
+        _PRE=pre
     scored = []
-    for key, e in idx.items():
-        if not isinstance(e, dict):
-            continue
-        name = e.get("display_name") or key
-        arabic = e.get("arabic_name") or ""
+    for key, e, name, nk, nn, arabic, ning in pre:
         ings = e.get("ingredients") or []
         score = 0
-        nk = _norm(key); nn = _norm(name)
         if nk == nq or nn == nq: score = 100
         elif nk.startswith(nq) or nn.startswith(nq): score = 80
         elif nq in nk or nq in nn: score = 60
         elif q in arabic: score = 70
-        elif any(nq in _norm(i) for i in ings): score = 40
+        elif any(nq in i for i in ning): score = 40
         elif len(nq)>=3:
             # Fuzzy: user may not remember all letters / spelling.
             first=_norm(name.split()[0]) if name.split() else ""
@@ -57,7 +62,7 @@ def search(q, limit=20):
             if ratio>=0.62: score=int(30*ratio)
         if score:
             # Common dose-calculator drugs first in suggestions.
-            if any(k in _norm(i) for i in ings for k in
+            if any(k in i for i in ning for k in
                    ("paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole")):
                 score+=15
             scored.append((score, name, key, e))
@@ -73,7 +78,7 @@ def search(q, limit=20):
     for score, name, key, e in scored[:limit]:
         ings = [i for i in (e.get("ingredients") or [])][:4]
         alts = []
-        if ings:
+        if ings and not lite:
             main = _norm(ings[0])
             for k2, e2 in idx.items():
                 if k2 == key or not isinstance(e2, dict):
