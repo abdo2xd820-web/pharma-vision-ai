@@ -514,4 +514,30 @@ document.getElementById("bcCam").onclick=async()=>{
   requestAnimationFrame(tick)};tick();
 };
 </script>
+<script>
+// Live suggestions in every drug-name search box.
+(function(){
+ function attach(inp){
+  if(!inp)return;
+  const res=document.createElement("div");inp.after(res);
+  let timer;
+  inp.addEventListener("input",()=>{
+   clearTimeout(timer);const q=inp.value.trim();
+   if(q.length<2){res.innerHTML="";return}
+   timer=setTimeout(async()=>{
+    const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),
+     {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
+    const d=await r.json();
+    res.innerHTML=(d.results||[]).slice(0,6).map(x=>
+     `<div class="item" style="cursor:pointer" onclick="this.parentNode.previousElementSibling.value='${x.name.replace(/'/g,"")}';this.parentNode.innerHTML=''">
+      <div class="raw">${x.name}</div>
+      <div class="cand">المادة: ${(x.ingredients||[]).join(" + ")||"—"}</div>
+      ${x.pregnancy_info?`<div class="cand">🤰 كاتيجوري ${x.pregnancy_info.category} — الحمل: ${x.pregnancy_info.pregnancy} • الرضاعة: ${x.pregnancy_info.lactation}</div>`:""}
+      </div>`).join("");
+   },350);
+  });
+ }
+ ["dq","intA","intB","alD","chD","rDrug"].forEach(id=>attach(document.getElementById(id)));
+})();
+</script>
 </body></html>
