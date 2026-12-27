@@ -297,7 +297,7 @@ function goPage(p){
 // status/results live on the read page
 document.addEventListener("DOMContentLoaded",()=>{
  const read=document.querySelector('[data-page="read"]');
- ["status","results"].forEach(id=>{const el=document.getElementById(id);if(el&&read)read.appendChild(el)});
+ ["status","out"].forEach(id=>{const el=document.getElementById(id);if(el&&read)read.appendChild(el)});
 });
 </script>
 <script>
