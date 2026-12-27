@@ -46,7 +46,18 @@ nav.bottom button.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#04
 <button id="langBtn" style="float:left;background:#1e293b;color:#2ee6c8;border:1px solid #2ee6c8;border-radius:20px;padding:6px 16px;cursor:pointer;font-weight:bold">EN</button><div class="logo">💊 PHARMA <span>VISION</span> AI</div>
 <div class="sub">مساعد الصيدلي لقراءة الروشتات — مرشحين ومراجعة، من غير تأكيد تلقائي.</div>
 
-<div class="card"><h3 id="authTitle">تسجيل / دخول</h3>
+<section class="page active" data-page="home"><div class="hero">
+<h2>مساعد الصيدلي الذكي 💊</h2>
+<p>قراءة روشتات، بحث في 62,995 دواء، حاسبة جرعات أطفال، حالات شائعة وبوت شكوى — كل ده في مكان واحد.</p>
+<div class="grid">
+<div class="tile" onclick="goPage('read')"><span>📷</span>قراءة روشتة</div>
+<div class="tile" onclick="goPage('search')"><span>🔎</span>بحث أدوية</div>
+<div class="tile" onclick="goPage('dose')"><span>🧮</span>جرعات أطفال</div>
+<div class="tile" onclick="goPage('cases')"><span>📋</span>حالات شائعة</div>
+<div class="tile" onclick="goPage('bot')"><span>🩺</span>بوت الشكوى</div>
+<div class="tile" onclick="goPage('ai')"><span>🤖</span>اسأل الداتا</div>
+</div></div></section>
+<div class="card page active" data-page="home"><h3 id="authTitle">تسجيل / دخول</h3>
 <input id="email" type="email" placeholder="الإيميل">
 <input id="pass" type="password" placeholder="كلمة السر (10 حروف أو أكتر)">
 <button id="reg">إنشاء حساب</button><button id="login" class="ghost">دخول</button>
