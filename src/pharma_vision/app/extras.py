@@ -45,3 +45,20 @@ def child_check(drug,age_years):
         if name in drug.strip().lower() and age_years<min_age:
             return {"contraindicated":True,"note":f"⚠️ ممنوع/حذر تحت {min_age} سنة: {why}"}
     return {"contraindicated":False,"note":"لا يوجد منع معروف في قائمتنا — راجع جرعة السن."}
+
+ORGAN={
+"ibuprofen":("غير مناسب غالبًا","حذر شديد","مسكنات NSAIDs تضر الكلى والكبد عند الجرعات العالية"),
+"diclofenac":("غير مناسب غالبًا","حذر","NSAID — راجع وظائف الكلى والكبد"),
+"paracetamol":("مناسب بحذر","حذر — أقل جرعة","الكبد هو الخطر الأساسي عند زيادة الجرعة"),
+"amoxicillin":("مناسب مع تعديل جرعة","مناسب غالبًا","عدل الجرعة حسب CrCl"),
+"metformin":("غير مناسب عند CrCl منخفض","حذر","خطر حماض لاكتيكي"),
+"omeprazole":("مناسب غالبًا","حذر في القصور الشديد",""),
+"cetirizine":("مناسب مع تعديل جرعة","حذر","قلل الجرعة في قصور الكلى"),
+"celecoxib":("غير مناسب غالبًا","حذر","NSAID — راجع الكلى والكبد"),
+}
+def organ(drug):
+    d=drug.strip().lower()
+    for k,(kidney,liver,note) in ORGAN.items():
+        if k in d:
+            return {"kidney":"الكلى: "+kidney,"liver":"الكبد: "+liver,"note":note,"review":"راجع قبل الاستخدام."}
+    return {"note":"لا توجد ملاحظة كلى/كبد معروفة في قائمتنا — راجع نشرة الدوا.","review":"راجع قبل الاستخدام."}
