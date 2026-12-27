@@ -456,6 +456,7 @@ function pickDoseDrug(k){
      return `<div class="item" style="cursor:pointer" onclick="chooseDrug('${k||""}','${x.name.replace(/'/g,"")} ',${adult})">
       <div class="raw">${x.name}</div>
       <div class="cand">المادة: ${(x.ingredients||[]).join(" + ")||"—"}</div>
+      ${x.pregnancy_info?`<div class="cand">🤰 كاتيجوري ${x.pregnancy_info.category} — الحمل: ${x.pregnancy_info.pregnancy} • الرضاعة: ${x.pregnancy_info.lactation}</div>`:""}
       ${k?"":'<div class="score">جرعته لسه مش في الحاسبة</div>'}</div>`}).join("");
    },350);
   });
