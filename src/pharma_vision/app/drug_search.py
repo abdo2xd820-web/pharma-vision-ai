@@ -1,0 +1,77 @@
+"""Smart drug search over the deployed Egyptian name index.
+
+Search by brand, ingredient or Arabic name; results carry form,
+strength, ingredient, company and same-ingredient alternatives.
+Prices are intentionally absent until an official auto-updating
+source exists (marvin's standing rule).
+"""
+from __future__ import annotations
+import gzip, json, os, re
+from pathlib import Path
+
+_CACHE = None
+
+def _index():
+    global _CACHE
+    if _CACHE is not None:
+        return _CACHE
+    path = os.environ.get("PHARMA_NAME_INDEX") or "data/name-index-egypt.json.gz"
+    p = Path(path)
+    if not p.exists():
+        p = Path(__file__).resolve().parents[3] / "data" / "name-index-egypt.json.gz"
+    try:
+        opener = gzip.open if str(p).endswith(".gz") else open
+        with opener(p, "rt", encoding="utf-8") as fh:
+            _CACHE = json.load(fh)
+    except Exception:
+        _CACHE = {}
+    return _CACHE
+
+def _norm(s):
+    return re.sub(r"[^a-z0-9\u0600-\u06FF]+", "", (s or "").lower())
+
+def search(q, limit=20):
+    q = (q or "").strip()
+    if len(q) < 2:
+        return {"results": []}
+    idx = _index()
+    nq = _norm(q)
+    scored = []
+    for key, e in idx.items():
+        if not isinstance(e, dict):
+            continue
+        name = e.get("display_name") or key
+        arabic = e.get("arabic_name") or ""
+        ings = e.get("ingredients") or []
+        score = 0
+        nk = _norm(key); nn = _norm(name)
+        if nk == nq or nn == nq: score = 100
+        elif nk.startswith(nq) or nn.startswith(nq): score = 80
+        elif nq in nk or nq in nn: score = 60
+        elif q in arabic: score = 70
+        elif any(nq in _norm(i) for i in ings): score = 40
+        if score:
+            scored.append((score, name, key, e))
+    scored.sort(key=lambda t: (-t[0], t[1].lower()))
+    out = []
+    for score, name, key, e in scored[:limit]:
+        ings = [i for i in (e.get("ingredients") or [])][:4]
+        alts = []
+        if ings:
+            main = _norm(ings[0])
+            for k2, e2 in idx.items():
+                if k2 == key or not isinstance(e2, dict):
+                    continue
+                if any(_norm(i) == main for i in (e2.get("ingredients") or [])):
+                    alts.append(e2.get("display_name") or k2)
+                    if len(alts) >= 6:
+                        break
+        out.append({
+            "name": name, "arabic_name": e.get("arabic_name"),
+            "forms": (e.get("forms") or [])[:6],
+            "strengths": (e.get("strengths") or [])[:8],
+            "ingredients": ings, "company": e.get("company"),
+            "classification": e.get("classification"),
+            "alternatives": sorted(set(alts)),
+        })
+    return {"results": out, "total_indexed": len(idx)}
