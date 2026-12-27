@@ -62,6 +62,11 @@ a{color:#2dd4bf;text-decoration:none;font-size:14px}
 <button id="symGo" style="width:100%;margin-top:8px">اسأل</button>
 <div id="symRes" style="margin-top:12px;white-space:pre-wrap"></div></div>
 
+<div class="card"><h3>🤖 اسأل داتا التطبيق</h3>
+<input id="aiText" placeholder="اسأل عن دوا أو حالة، والإجابة من داتا التطبيق بس">
+<button id="aiGo" style="width:100%;margin-top:8px">اسأل</button>
+<div id="aiRes" style="margin-top:12px;white-space:pre-wrap"></div></div>
+
 <div class="card"><h3 id="readTitle">قراءة روشتة</h3>
 <div class="drop" id="drop"><span id="pickLabel">📷 دوس هنا واختار صورة الروشتة</span><br><small id="nonameLabel">من غير اسم المريض</small></div>
 <input type="file" id="f" accept="image/*" hidden>
@@ -203,4 +208,16 @@ document.getElementById("symGo").onclick=async()=>{
 };
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js")</script>
+<script>
+document.getElementById("aiGo").onclick=async()=>{
+ const box=document.getElementById("aiRes");box.textContent="بدور في الداتا...";
+ const r=await fetch("/api/v1/ai-scope",{method:"POST",
+  headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("token")||"")},
+  body:JSON.stringify({text:document.getElementById("aiText").value})});
+ const d=await r.json();
+ if(r.status===401){box.textContent="سجل دخول الأول.";return}
+ box.innerHTML=`<div class="item"><div class="cand">${(d.answer||d.error||"").replace(/\n/g,"<br>")}</div>
+ <div class="score">المصدر: ${d.source||""}</div></div>`;
+};
+</script>
 </body></html>
