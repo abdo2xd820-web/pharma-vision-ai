@@ -422,7 +422,7 @@ def _score(query, name_norm, cand, form, strength, context_hint,
         elif forms:
             # Known forms, none is the written form (e.g. syrup written,
             # only capsules exist): demote, never silently ignore.
-            score -= 0.06
+            score -= 0.10
             evidence["form_mismatch"] = wanted
     if isinstance(strength, str) and strength.strip():
         wanted = _norm_strength(strength)[:32]
@@ -440,7 +440,7 @@ def _score(query, name_norm, cand, form, strength, context_hint,
             score += 0.08
             evidence["strength_match"] = str(matched)[:64]
         elif strengths:
-            score -= 0.06
+            score -= 0.15
             evidence["strength_mismatch"] = wanted
     if isinstance(context_hint, str) and context_hint.strip():
         hint = context_hint.strip().lower()[:64]
