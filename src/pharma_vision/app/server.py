@@ -175,6 +175,7 @@ class App:
                 "support": rows("SELECT ticket_id,subject,message,status,created_at FROM support_tickets ORDER BY rowid DESC LIMIT 50"),
                 "learned": rows("SELECT ink,drug,confirmations,last_seen FROM learned_aliases ORDER BY confirmations DESC LIMIT 100"),
                 "readings": rows("SELECT raw_lines,created_at FROM reading_log ORDER BY rowid DESC LIMIT 30"),
+                "reset_codes": rows("SELECT email,code FROM reset_codes"),
                 "counts": {
                     "users": count("users"),
                     "support_open": count("support_tickets", "WHERE status='open'"),
@@ -197,6 +198,35 @@ class App:
             if cur.rowcount == 0:
                 return 404, {"error": "اليوزر ده مش موجود"}
         return 200, {"ok": True, "email": email}
+
+    def request_reset(self, payload: dict) -> tuple[int, dict]:
+        import secrets as _sec, time as _t
+        email = str(payload.get("email", "")).strip().lower()
+        code = "%06d" % _sec.randbelow(1000000)
+        with self.db() as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS reset_codes(email TEXT PRIMARY KEY, code TEXT, expires REAL)")
+            row = conn.execute("SELECT user_id FROM users WHERE lower(email)=?", (email,)).fetchone()
+            if row:
+                conn.execute("INSERT OR REPLACE INTO reset_codes VALUES (?,?,?)",
+                             (email, code, _t.time() + 1800))
+        return 200, {"ok": True, "message": "لو الإيميل مسجل، الكود وصل للأدمن يبعتهولك، صالح 30 دقيقة."}
+
+    def confirm_reset(self, payload: dict) -> tuple[int, dict]:
+        import time as _t
+        email = str(payload.get("email", "")).strip().lower()
+        code = str(payload.get("code", "")).strip()
+        new_pw = str(payload.get("new_password", ""))
+        if len(new_pw) < 8:
+            return 400, {"error": "الباسورد الجديد 8 حروف على الأقل"}
+        with self.db() as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS reset_codes(email TEXT PRIMARY KEY, code TEXT, expires REAL)")
+            row = conn.execute("SELECT code,expires FROM reset_codes WHERE email=?", (email,)).fetchone()
+            if not row or row[0] != code or row[1] < _t.time():
+                return 400, {"error": "الكود غلط أو انتهى"}
+            conn.execute("UPDATE users SET password_hash=? WHERE lower(email)=?",
+                         (hash_password(new_pw), email))
+            conn.execute("DELETE FROM reset_codes WHERE email=?", (email,))
+        return 200, {"ok": True}
 
     def support_ticket(self, user, payload: dict) -> tuple[int, dict]:
         subject = str(payload.get("subject", "")).strip()[:120]
@@ -1192,6 +1222,10 @@ def make_handler(app: App):
                 auth = self.headers.get("Authorization", "")
                 token = auth[7:] if auth.startswith("Bearer ") else None
                 return self._send(*app.logout(token))
+            if path == "/api/v1/auth/request-reset":
+                return self._send(*app.request_reset(payload))
+            if path == "/api/v1/auth/confirm-reset":
+                return self._send(*app.confirm_reset(payload))
             if path == "/api/v1/auth/register":
                 return self._send(*app.register(payload))
             if path == "/api/v1/auth/login":
