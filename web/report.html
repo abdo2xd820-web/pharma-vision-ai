@@ -22,6 +22,26 @@ button:active{transform:scale(.98)}
 .cand{margin-top:8px;color:#cbd5e1}.score{color:#7d8f96;font-size:13px}
 a{color:#2dd4bf;text-decoration:none;font-size:14px}
 .foot{color:#7d8f96;font-size:13px;text-align:center;margin-top:26px}
+
+/* Luxury app shell (references: Godly/Recent, Landdding, CTA Gallery - inspiration only) */
+body{background:radial-gradient(900px 500px at 85% -10%,rgba(45,212,191,.22),transparent 60%),radial-gradient(700px 500px at 10% 110%,rgba(59,130,246,.18),transparent 60%),linear-gradient(160deg,#070d18,#0f2a2e)}
+.wrap{padding-bottom:110px}
+.logo{font-size:40px;background:linear-gradient(90deg,#fff,#2dd4bf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{border-radius:24px;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.03));border:1px solid rgba(45,212,191,.18);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.card h3{font-size:20px}
+button{border-radius:16px;background:linear-gradient(90deg,#2dd4bf,#22c55e);box-shadow:0 8px 24px rgba(45,212,191,.35);transition:transform .15s}
+button:hover{transform:translateY(-1px)}
+input,select{border-radius:16px!important}
+.page{display:none}.page.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.hero{padding:26px 22px;border-radius:28px;margin:14px 0;background:linear-gradient(140deg,rgba(45,212,191,.20),rgba(59,130,246,.10));border:1px solid rgba(45,212,191,.30)}
+.hero h2{margin:0 0 8px;font-size:26px}.hero p{color:#b7c9cd;margin:0;line-height:1.7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.tile{padding:18px;border-radius:20px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.10);cursor:pointer;text-align:center;font-weight:700}
+.tile span{display:block;font-size:28px;margin-bottom:6px}
+nav.bottom{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:rgba(8,15,26,.88);backdrop-filter:blur(14px);border:1px solid rgba(45,212,191,.25);border-radius:24px;padding:8px;z-index:50;max-width:96vw;overflow-x:auto}
+nav.bottom button{background:transparent;color:#9fb3b8;box-shadow:none;padding:9px 12px;font-size:13px;white-space:nowrap;margin:0}
+nav.bottom button.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#04211c}
 </style></head><body><div class="wrap">
 <button id="langBtn" style="float:left;background:#1e293b;color:#2ee6c8;border:1px solid #2ee6c8;border-radius:20px;padding:6px 16px;cursor:pointer;font-weight:bold">EN</button><div class="logo">💊 PHARMA <span>VISION</span> AI</div>
 <div class="sub">مساعد الصيدلي لقراءة الروشتات — مرشحين ومراجعة، من غير تأكيد تلقائي.</div>
@@ -32,12 +52,12 @@ a{color:#2dd4bf;text-decoration:none;font-size:14px}
 <button id="reg">إنشاء حساب</button><button id="login" class="ghost">دخول</button>
 <div id="auth" style="margin-top:10px;color:#2dd4bf"></div></div>
 
-<div class="card"><h3>🔎 بحث ذكي في الأدوية</h3>
+<div class="card page" data-page="search"><h3>🔎 بحث ذكي في الأدوية</h3>
 <input id="dq" placeholder="اسم الدوا أو المادة الفعالة أو بالعربي">
 <button id="dgo" style="width:100%;margin-top:8px">ابحث</button>
 <div id="dres" style="margin-top:12px"></div></div>
 
-<div class="card"><h3>🧮 حاسبة جرعات الأطفال</h3>
+<div class="card page" data-page="dose"><h3>🧮 حاسبة جرعات الأطفال</h3>
 <select id="cdrug" style="width:100%;padding:13px;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font-size:16px">
 <option value="paracetamol">Paracetamol باراسيتامول</option>
 <option value="ibuprofen">Ibuprofen إيبوبروفين</option>
@@ -49,7 +69,7 @@ a{color:#2dd4bf;text-decoration:none;font-size:14px}
 <button id="cgo" style="width:100%">احسب الجرعة</button>
 <div id="cres" style="margin-top:12px"></div></div>
 
-<div class="card"><h3>📋 روشتات الحالات الشائعة</h3>
+<div class="card page" data-page="cases"><h3>📋 روشتات الحالات الشائعة</h3>
 <select id="caseSel" style="width:100%;padding:13px;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font-size:16px">
 <option value="common_cold">نزلة برد</option><option value="gastroenteritis">نزلة معوية</option>
 <option value="uti">التهاب مجرى البول</option><option value="allergic_rhinitis">حساسية أنف</option>
@@ -57,12 +77,12 @@ a{color:#2dd4bf;text-decoration:none;font-size:14px}
 <button id="caseGo" style="width:100%;margin-top:8px">اعرض الحالة</button>
 <div id="caseRes" style="margin-top:12px"></div></div>
 
-<div class="card"><h3>🩺 بوت الشكوى</h3>
+<div class="card page" data-page="bot"><h3>🩺 بوت الشكوى</h3>
 <input id="symText" placeholder="اكتب الشكوى: أنا عيان وعندي...">
 <button id="symGo" style="width:100%;margin-top:8px">اسأل</button>
 <div id="symRes" style="margin-top:12px;white-space:pre-wrap"></div></div>
 
-<div class="card"><h3>🤖 اسأل داتا التطبيق</h3>
+<div class="card page" data-page="ai"><h3>🤖 اسأل داتا التطبيق</h3>
 <input id="aiText" placeholder="اسأل عن دوا أو حالة، والإجابة من داتا التطبيق بس">
 <button id="aiGo" style="width:100%;margin-top:8px">اسأل</button>
 <div id="aiRes" style="margin-top:12px;white-space:pre-wrap"></div></div>
@@ -219,5 +239,26 @@ document.getElementById("aiGo").onclick=async()=>{
  box.innerHTML=`<div class="item"><div class="cand">${(d.answer||d.error||"").replace(/\n/g,"<br>")}</div>
  <div class="score">المصدر: ${d.source||""}</div></div>`;
 };
+</script>
+<nav class="bottom">
+<button data-nav="home" class="on" onclick="goPage('home')">🏠 الرئيسية</button>
+<button data-nav="read" onclick="goPage('read')">📷 روشتة</button>
+<button data-nav="search" onclick="goPage('search')">🔎 بحث</button>
+<button data-nav="dose" onclick="goPage('dose')">🧮 جرعات</button>
+<button data-nav="cases" onclick="goPage('cases')">📋 حالات</button>
+<button data-nav="bot" onclick="goPage('bot')">🩺 شكوى</button>
+<button data-nav="ai" onclick="goPage('ai')">🤖 الداتا</button>
+</nav>
+<script>
+function goPage(p){
+ document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.dataset.page===p));
+ document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("on",b.dataset.nav===p));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+// status/results live on the read page
+document.addEventListener("DOMContentLoaded",()=>{
+ const read=document.querySelector('[data-page="read"]');
+ ["status","results"].forEach(id=>{const el=document.getElementById(id);if(el&&read)read.appendChild(el)});
+});
 </script>
 </body></html>
