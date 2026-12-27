@@ -132,7 +132,7 @@ nav.bottom button.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#04
 <div style="text-align:center;margin:10px"><a href="/admin" style="color:#2ee6c8;text-decoration:none;font-weight:bold">👑 دخول الأدمن</a></div><div class="foot">التقرير للصيدلي — القرار النهائي للصيدلي المرخص.</div>
 </div>
 <script>
-let TOKEN=localStorage.getItem('tok')||'';
+localStorage.removeItem('tok');let TOKEN='';
 const $=id=>document.getElementById(id);
 async function auth(path){try{
  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
