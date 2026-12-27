@@ -89,5 +89,6 @@ def search(q, limit=20):
             "ingredients": ings, "company": e.get("company"),
             "classification": e.get("classification"),
             "alternatives": sorted(set(alts)),
+            "pregnancy_info": __import__("pharma_vision.app.pregnancy",fromlist=["info"]).info(ings),
         })
     return {"results": out, "total_indexed": len(idx)}
