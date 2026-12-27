@@ -43,9 +43,12 @@ def fetch_readings(image: bytes) -> list:
     if (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")):
         jobs.append(("gemini_free","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
                      (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),{"model":"gemini-3.5-flash-lite","messages":msg,"temperature":0}))
-    if (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")):
+    _oa = next((os.environ[k] for k in
+                ("OPENAI_API_KEY", "openai", "Openai", "openaii", "OPENAI")
+                if os.environ.get(k)), None)
+    if _oa:
         jobs.append(("openai_gpt","https://api.openai.com/v1/chat/completions",
-                     (os.environ.get("OPENAI_API_KEY") or os.environ.get("openai")),{"model":"gpt-4o-mini","messages":msg,"temperature":0}))
+                     _oa,{"model":"gpt-4o-mini","messages":msg,"temperature":0}))
     def run(job):
         name,url,key,payload=job
         for attempt in range(2):
