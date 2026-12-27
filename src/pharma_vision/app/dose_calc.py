@@ -56,3 +56,16 @@ def calculate(drug, weight_kg, age_months=None, conc_mg_per_ml=None):
         except Exception:
             pass
     return out
+
+ADULTS = {
+ "paracetamol": {"label":"Paracetamol (باراسيتامول)","dose":"500-1000 مجم كل 4-6 ساعات","max":"الحد الأقصى 4000 مجم/يوم"},
+ "ibuprofen": {"label":"Ibuprofen (إيبوبروفين)","dose":"200-400 مجم كل 6-8 ساعات مع الأكل","max":"الحد الأقصى بدون وصفة 1200 مجم/يوم"},
+ "amoxicillin": {"label":"Amoxicillin (أموكسيسيلين)","dose":"500 مجم كل 8 ساعات أو 875 مجم كل 12 ساعة حسب الحالة","max":"بقرار الطبيب حسب العدوى ووظائف الكلى"},
+ "cetirizine": {"label":"Cetirizine (سيتريزين)","dose":"10 مجم مرة يوميًا","max":"تقليل الجرعة مع مشاكل الكلى"},
+ "omeprazole": {"label":"Omeprazole (أوميبرازول)","dose":"20 مجم مرة يوميًا قبل الأكل","max":"لفترة محددة بقرار الطبيب"},
+}
+def calculate_adult(drug):
+    d=ADULTS.get((drug or "").lower())
+    if not d: return {"error":"الدوا ده مش في حاسبة الكبار لسه."}
+    return {"drug":d["label"],"dose_text":d["dose"],"max_text":d["max"],
+            "review":"ترشيح للطبيب/الصيدلي — راجعه قبل الاستخدام."}
