@@ -1117,9 +1117,9 @@ def make_handler(app: App):
                 return self._send(200, (WEB / "report.html").read_bytes(), "text/html; charset=utf-8")
             if path == "/admin":
                 return self._send(200, (WEB / "admin.html").read_bytes(), "text/html; charset=utf-8")
-            if path in ("/manifest.json", "/icon.svg"):
+            if path in ("/manifest.json", "/icon.svg", "/sw.js"):
                 f = WEB / path[1:]
-                ct = "application/json" if path.endswith(".json") else "image/svg+xml"
+                ct = "application/json" if path.endswith(".json") else ("text/javascript" if path.endswith(".js") else "image/svg+xml")
                 return self._send(200, f.read_bytes(), ct)
             if path in ("/app.js", "/styles.css"):
                 f = WEB / path[1:]
@@ -1192,6 +1192,9 @@ def make_handler(app: App):
                 return self._send(*app.support_ticket(user, payload))
             if path == "/api/v1/learn":
                 return self._send(*app.learn_alias(user, payload))
+            if path == "/api/v1/symptom-bot":
+                from .symptom_bot import answer as _sb
+                return self._send(200, _sb(payload.get("text","")))
             if path == "/api/v1/ensemble-report":
                 if not _ENSEMBLE_SLOTS.acquire(timeout=25):
                     return self._send(429, {"error": "busy",
