@@ -129,11 +129,8 @@ nav.bottom button.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#04
 <div class="card page" data-page="extras"><h3>🧪 تفاعلات وحاسبات</h3>
 <h4>تفاعلات الأدوية</h4><input id="intA" placeholder="الدوا الأول بالإنجليزي (warfarin)">
 <input id="intB" placeholder="الدوا التاني (ibuprofen)"><button id="intGo" style="width:100%">افحص التفاعل</button><div id="intRes"></div>
-<h4>وظائف الكلى CrCl</h4><input id="rAge" type="number" placeholder="السن"><input id="rW" type="number" placeholder="الوزن">
-<input id="rScr" type="number" step="0.1" placeholder="الكرياتينين"><label><input type="checkbox" id="rF" style="width:auto"> أنثى</label>
-<button id="rGo" style="width:100%">احسب CrCl</button><div id="rRes"></div>
-<h4>محاليل صيانة أطفال</h4><input id="ivW" type="number" placeholder="الوزن بالكيلو">
-<button id="ivGo" style="width:100%">احسب المحاليل</button><div id="ivRes"></div>
+<h4>تنبيهات كلى وكبد</h4><input id="rDrug" placeholder="اسم الدوا بالإنجليزي">
+<button id="rGo" style="width:100%">مناسب ولا لا؟</button><div id="rRes"></div>
 <h4>حساسية</h4><input id="alA" placeholder="الحساسية (penicillin)"><input id="alD" placeholder="الدوا">
 <button id="alGo" style="width:100%">افحص الحساسية</button><div id="alRes"></div>
 <h4>ممنوعات الأطفال</h4><input id="chD" placeholder="الدوا بالإنجليزي"><input id="chAge" type="number" placeholder="السن بالسنة">
@@ -501,8 +498,7 @@ async function extras(payload,boxId){
  box.innerHTML=`<div class="item"><div class="cand">${Object.values(d).join(" • ")}</div></div>`;
 }
 document.getElementById("intGo").onclick=()=>extras({kind:"interaction",a:intA.value,b:intB.value},"intRes");
-document.getElementById("rGo").onclick=()=>extras({kind:"renal",age:+rAge.value,weight:+rW.value,scr:+rScr.value,female:rF.checked},"rRes");
-document.getElementById("ivGo").onclick=()=>extras({kind:"iv",weight:+ivW.value},"ivRes");
+document.getElementById("rGo").onclick=()=>extras({kind:"organ",drug:rDrug.value},"rRes");
 document.getElementById("alGo").onclick=()=>extras({kind:"allergy",allergen:alA.value,drug:alD.value},"alRes");
 document.getElementById("chGo").onclick=()=>extras({kind:"child",drug:chD.value,age:+chAge.value},"chRes");
 document.getElementById("bcCam").onclick=async()=>{
