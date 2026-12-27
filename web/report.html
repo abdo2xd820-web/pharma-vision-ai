@@ -74,6 +74,9 @@ nav.bottom button.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#04
 <option value="ibuprofen">Ibuprofen إيبوبروفين</option>
 <option value="amoxicillin">Amoxicillin أموكسيسيلين</option>
 <option value="cetirizine">Cetirizine سيتريزين</option></select>
+<input id="doseDrugSearch" placeholder="أو دور باسم الدوا التجاري (مثال: سيتال، بنادول)">
+<button id="doseDrugGo" class="ghost" style="width:100%">دور بالدوا</button>
+<div id="doseDrugRes" style="margin:8px 0"></div>
 <input id="cweight" type="number" placeholder="الوزن بالكيلو">
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
 <input id="cageY" type="number" placeholder="السن: سنة">
@@ -297,6 +300,24 @@ document.getElementById("ago").onclick=async()=>{
  box.innerHTML=`<div class="item"><div class="raw">${d.drug}</div>
  <div class="cand">الجرعة: ${d.dose_text}</div><div class="cand">${d.max_text}</div>
  <div class="score">${d.review}</div></div>`;
+};
+</script>
+<script>
+document.getElementById("doseDrugGo").onclick=async()=>{
+ const box=document.getElementById("doseDrugRes");box.textContent="بدور...";
+ const q=document.getElementById("doseDrugSearch").value;
+ const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),
+  {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
+ const d=await r.json();
+ if(r.status===401){box.textContent="سجل دخول الأول.";return}
+ const known={paracetamol:"paracetamol",ibuprofen:"ibuprofen",amoxicillin:"amoxicillin",cetirizine:"cetirizine"};
+ box.innerHTML=(d.results||[]).slice(0,5).map(x=>{
+  const ing=(x.ingredients||[]).join(" ").toLowerCase();
+  const k=Object.keys(known).find(k=>ing.includes(k));
+  return `<div class="item"><div class="raw">${x.name}</div>
+  <div class="cand">المادة: ${(x.ingredients||[]).join(" + ")||"—"} • ${(x.strengths||[]).join(", ")}</div>
+  ${k?`<button onclick="document.getElementById('cdrug').value='${k}';document.getElementById('cres').scrollIntoView()">احسب جرعته للأطفال</button>`:
+      `<div class="score">جرعة الأطفال للدوا ده لسه مش في الحاسبة</div>`}</div>`}).join("")||"مفيش نتيجة.";
 };
 </script>
 </body></html>
