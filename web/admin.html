@@ -33,6 +33,7 @@ async function load(){
   rows.map(x=>'<tr>'+cols.map(c=>`<td>${esc(x[c])}</td>`).join('')+'</tr>').join('')+'</table></div>';
  out.innerHTML=`<div class="card"><h2>📊 الأرقام</h2>مستخدمين: ${o.counts.users} • دعم مفتوح: ${o.counts.support_open} • أدوية اتعلمها: ${o.counts.learned} • قراءات: ${o.counts.readings}</div>`
  +`<div class="card"><h2>👥 المستخدمين (${o.users.length})</h2><table>`+o.users.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td><button style="width:auto;padding:6px 12px" onclick="resetPw('${esc(u.email)}')">إعادة تعيين الباسورد</button></td></tr>`).join('')+'</table></div>'
+ +tbl('🔑 أكواد إعادة التعيين (ابعتها لليوزر)',o.reset_codes||[],['email','code'])
  +tbl('🛟 رسائل الدعم',o.support,['subject','message','status','created_at'])
  +tbl('🧠 اللي اتعلمه من الصيادلة',o.learned,['ink','drug','confirmations'])
  +tbl('📄 آخر القراءات',o.readings,['raw_lines','created_at']);
