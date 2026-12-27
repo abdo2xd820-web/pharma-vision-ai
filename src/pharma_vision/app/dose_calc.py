@@ -48,6 +48,9 @@ def calculate(drug, weight_kg, age_months=None, conc_mg_per_ml=None):
         for lo_m,hi_m,mg in d["fixed_by_age"]:
             if lo_m <= a < hi_m:
                 out["dose_mg"]=[mg,mg]; break
+    if age_months is not None:
+        ew=expected_weight(age_months)
+        if ew: out["expected_weight"]=ew
     if conc_mg_per_ml:
         try:
             c=float(conc_mg_per_ml)
@@ -69,3 +72,20 @@ def calculate_adult(drug):
     if not d: return {"error":"الدوا ده مش في حاسبة الكبار لسه."}
     return {"drug":d["label"],"dose_text":d["dose"],"max_text":d["max"],
             "review":"ترشيح للطبيب/الصيدلي — راجعه قبل الاستخدام."}
+
+# WHO median weight-for-age (kg), boys/girls averaged, approx.
+_WHO=[(0,3.3),(1,4.4),(2,5.6),(3,6.4),(4,7.0),(5,7.5),(6,7.9),(9,8.9),
+(12,9.5),(18,10.9),(24,12.0),(36,14.3),(48,16.3),(60,18.3),(72,20.5),
+(84,22.9),(96,25.6),(108,28.7),(120,32.2),(132,36.3),(144,40.8),
+(156,45.5),(168,50.0),(180,54.0),(192,57.5),(204,60.5),(216,63.0)]
+def expected_weight(age_months):
+    try: a=float(age_months)
+    except Exception: return None
+    if a<0 or a>216: return None
+    for (a1,w1),(a2,w2) in zip(_WHO,_WHO[1:]):
+        if a1<=a<=a2:
+            w=w1+(w2-w1)*(a-a1)/(a2-a1)
+            return {"expected_kg":round(w,1),
+                    "healthy_range_kg":[round(w*0.85,1),round(w*1.15,1)],
+                    "note":"وزن متوسط تقريبي حسب منظمة الصحة العالمية، بيختلف حسب الطول والجنس."}
+    return None
