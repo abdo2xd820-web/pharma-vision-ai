@@ -152,7 +152,7 @@ document.getElementById("dgo").onclick=async()=>{
  const q=document.getElementById("dq").value.trim();const box=document.getElementById("dres");
  if(!q)return;box.textContent="بدور...";
  try{
-  const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),{headers:{Authorization:"Bearer "+(localStorage.getItem("token")||"")}});
+  const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),{headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
   const d=await r.json();
   if(r.status===401){box.textContent="سجل دخول الأول عشان تبحث.";return}
   box.innerHTML=(d.results||[]).map(x=>`<div class="item"><div class="raw">${x.name}</div>
@@ -169,7 +169,7 @@ document.getElementById("cgo").onclick=async()=>{
   weight:document.getElementById("cweight").value,
   age_months:document.getElementById("cage").value,
   conc:document.getElementById("cconc").value});
- const r=await fetch("/api/v1/dose-calc?"+qs,{headers:{Authorization:"Bearer "+(localStorage.getItem("token")||"")}});
+ const r=await fetch("/api/v1/dose-calc?"+qs,{headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
  const d=await r.json();
  if(r.status===401){box.textContent="سجل دخول الأول.";return}
  if(d.error){box.textContent=d.error;return}
@@ -183,7 +183,7 @@ document.getElementById("cgo").onclick=async()=>{
 document.getElementById("caseGo").onclick=async()=>{
  const box=document.getElementById("caseRes");
  const r=await fetch("/api/v1/cases?id="+document.getElementById("caseSel").value,
-  {headers:{Authorization:"Bearer "+(localStorage.getItem("token")||"")}});
+  {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
  const d=await r.json();
  if(r.status===401){box.textContent="سجل دخول الأول.";return}
  const li=a=>"<ul>"+a.map(x=>`<li>${x}</li>`).join("")+"</ul>";
@@ -199,7 +199,7 @@ document.getElementById("caseGo").onclick=async()=>{
 document.getElementById("symGo").onclick=async()=>{
  const box=document.getElementById("symRes");box.textContent="بيفكر...";
  const r=await fetch("/api/v1/symptom-bot",{method:"POST",
-  headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("token")||"")},
+  headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("tok")||"")},
   body:JSON.stringify({text:document.getElementById("symText").value})});
  const d=await r.json();
  if(r.status===401){box.textContent="سجل دخول الأول.";return}
@@ -212,7 +212,7 @@ document.getElementById("symGo").onclick=async()=>{
 document.getElementById("aiGo").onclick=async()=>{
  const box=document.getElementById("aiRes");box.textContent="بدور في الداتا...";
  const r=await fetch("/api/v1/ai-scope",{method:"POST",
-  headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("token")||"")},
+  headers:{"Content-Type":"application/json",Authorization:"Bearer "+(localStorage.getItem("tok")||"")},
   body:JSON.stringify({text:document.getElementById("aiText").value})});
  const d=await r.json();
  if(r.status===401){box.textContent="سجل دخول الأول.";return}
