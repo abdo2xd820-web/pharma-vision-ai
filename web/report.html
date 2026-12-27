@@ -397,6 +397,7 @@ function pickDoseDrug(k){
   const logged=!!localStorage.getItem("tok");
   document.querySelector("nav.bottom").style.display=logged?"flex":"none";
   document.querySelectorAll(".grid").forEach(g=>g.style.display=logged?"grid":"none");
+  document.querySelectorAll(".hero").forEach(h=>h.style.display=logged?"block":"none");
   if(!logged){
    document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.dataset.page==="home"));
   }
