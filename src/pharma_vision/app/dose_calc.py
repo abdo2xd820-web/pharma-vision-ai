@@ -1,0 +1,58 @@
+"""Pediatric dose calculator: small verified set, hard caps, review note.
+
+Ranges are standard pediatric references (BNFC-style). The user is a
+doctor/pharmacist; every result carries a review-before-use note.
+Unknown drugs are refused, never guessed.
+"""
+DRUGS = {
+ "paracetamol": {"label":"Paracetamol (باراسيتامول)","per_dose_mg_kg":(10,15),
+   "interval":"كل 4-6 ساعات","max_day_mg_kg":60,"max_day_mg":4000,"min_age_months":1,
+   "note":"الحد الأقصى 4 جرعات في اليوم"},
+ "ibuprofen": {"label":"Ibuprofen (إيبوبروفين)","per_dose_mg_kg":(5,10),
+   "interval":"كل 6-8 ساعات","max_day_mg_kg":40,"max_day_mg":2400,"min_age_months":3,
+   "note":"مع الأكل، وتجنبه مع الجفاف أو مشاكل الكلى"},
+ "amoxicillin": {"label":"Amoxicillin (أموكسيسيلين)","per_day_mg_kg":(40,50),
+   "doses_per_day":3,"interval":"مقسمة كل 8 ساعات","max_day_mg":3000,"min_age_months":1,
+   "note":"الجرعة العالية 80-90 مجم/كجم/يوم لحالات معينة بقرار الطبيب"},
+ "cetirizine": {"label":"Cetirizine (سيتريزين)","fixed_by_age":[(6,24,2.5),(24,72,2.5),(72,999,5)],
+   "interval":"مرة يوميًا (2-5 سنوات ممكن مرتين)","min_age_months":6,
+   "note":"جرعة ثابتة بالسن مش بالوزن"},
+}
+def calculate(drug, weight_kg, age_months=None, conc_mg_per_ml=None):
+    d = DRUGS.get((drug or "").lower())
+    if not d:
+        return {"error":"الدوا ده مش في الحاسبة لسه، مش هنخمن جرعته."}
+    try:
+        w = float(weight_kg)
+    except Exception:
+        return {"error":"دخل الوزن بالكيلو."}
+    if w <= 0 or w > 120:
+        return {"error":"الوزن مش منطقي."}
+    if age_months is not None and d.get("min_age_months") and float(age_months) < d["min_age_months"]:
+        return {"error":f"مش موصى بيه تحت {d['min_age_months']} شهر، راجع الطبيب."}
+    out = {"drug":d["label"],"interval":d["interval"],"note":d.get("note"),
+           "review":"ترشيح للحساب — راجعه قبل الاستخدام."}
+    if "per_dose_mg_kg" in d:
+        lo,hi = d["per_dose_mg_kg"]
+        out["dose_mg"] = [round(lo*w), round(hi*w)]
+        out["max_day_mg"] = min(round(d["max_day_mg_kg"]*w), d["max_day_mg"])
+    elif "per_day_mg_kg" in d:
+        lo,hi = d["per_day_mg_kg"]; n = d["doses_per_day"]
+        out["dose_mg"] = [round(lo*w/n), round(hi*w/n)]
+        out["max_day_mg"] = min(round(hi*w), d["max_day_mg"])
+        out["doses_per_day"] = n
+    elif "fixed_by_age" in d:
+        if age_months is None:
+            return {"error":"الدوا ده جرعته بالسن، دخل السن بالشهور."}
+        a=float(age_months)
+        for lo_m,hi_m,mg in d["fixed_by_age"]:
+            if lo_m <= a < hi_m:
+                out["dose_mg"]=[mg,mg]; break
+    if conc_mg_per_ml:
+        try:
+            c=float(conc_mg_per_ml)
+            if c>0 and "dose_mg" in out:
+                out["dose_ml"]=[round(out["dose_mg"][0]/c,1),round(out["dose_mg"][1]/c,1)]
+        except Exception:
+            pass
+    return out
