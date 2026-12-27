@@ -1137,6 +1137,9 @@ def make_handler(app: App):
             user = self._user()
             if not user:
                 return self._send(401, {"error": "unauthorized"})
+            if path == "/api/v1/drug-search":
+                from .drug_search import search as _ds
+                return self._send(200, _ds((query.get("q") or [""])[0]))
             if path == "/api/v1/me":
                 return self._send(200, app._public_user(user))
             if path == "/api/v1/prescriptions":
