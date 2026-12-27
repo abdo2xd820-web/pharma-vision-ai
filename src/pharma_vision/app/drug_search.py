@@ -52,7 +52,14 @@ def search(q, limit=20):
         elif any(nq in _norm(i) for i in ings): score = 40
         if score:
             scored.append((score, name, key, e))
-    scored.sort(key=lambda t: (-t[0], t[1].lower()))
+    scored.sort(key=lambda t: (-t[0], len(t[1]), t[1].lower()))
+    # Dedupe pack-size variants: one result per base brand (first two words).
+    seen=set(); deduped=[]
+    for item in scored:
+        base=" ".join(item[1].lower().split()[:2])
+        if base in seen: continue
+        seen.add(base); deduped.append(item)
+    scored=deduped
     out = []
     for score, name, key, e in scored[:limit]:
         ings = [i for i in (e.get("ingredients") or [])][:4]
