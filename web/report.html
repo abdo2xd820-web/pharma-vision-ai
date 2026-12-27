@@ -220,6 +220,7 @@ document.getElementById("cgo").onclick=async()=>{
  box.innerHTML=`<div class="item"><div class="raw">${d.drug}</div>
  <div class="cand">الجرعة: ${d.dose_mg[0]}-${d.dose_mg[1]} مجم ${d.dose_ml?"("+d.dose_ml[0]+"-"+d.dose_ml[1]+" مل)":""} — ${d.interval}</div>
  ${d.max_day_mg?`<div class="cand">الحد الأقصى في اليوم: ${d.max_day_mg} مجم</div>`:""}
+ ${d.expected_weight?`<div class="cand">⚖️ الوزن السليم المتوقع للسن ده: حوالي ${d.expected_weight.expected_kg} كيلو (نطاق صحي ${d.expected_weight.healthy_range_kg[0]}-${d.expected_weight.healthy_range_kg[1]} كيلو)</div>`:""}
  <div class="cand">${d.note||""}</div><div class="score">${d.review}</div></div>`;
 };
 </script>
