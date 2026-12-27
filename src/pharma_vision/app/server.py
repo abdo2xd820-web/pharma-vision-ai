@@ -182,6 +182,22 @@ class App:
                     "readings": count("reading_log"),
                 }}
 
+    def admin_reset_password(self, user, payload: dict) -> tuple[int, dict]:
+        status, _ = self.admin_overview(user)
+        if status != 200:
+            return 403, {"error": "admin only"}
+        email = str(payload.get("email", "")).strip().lower()
+        new_pw = str(payload.get("new_password", ""))
+        if len(new_pw) < 8:
+            return 400, {"error": "الباسورد الجديد 8 حروف على الأقل"}
+        with self.db() as conn:
+            cur = conn.execute(
+                "UPDATE users SET password_hash=? WHERE lower(email)=?",
+                (hash_password(new_pw), email))
+            if cur.rowcount == 0:
+                return 404, {"error": "اليوزر ده مش موجود"}
+        return 200, {"ok": True, "email": email}
+
     def support_ticket(self, user, payload: dict) -> tuple[int, dict]:
         subject = str(payload.get("subject", "")).strip()[:120]
         message = str(payload.get("message", "")).strip()[:4000]
@@ -1188,6 +1204,8 @@ def make_handler(app: App):
                 return self._send(401, {"error": "unauthorized"})
             if path == "/api/v1/admin/overview":
                 return self._send(*app.admin_overview(user))
+            if path == "/api/v1/admin/reset-password":
+                return self._send(*app.admin_reset_password(user, payload))
             if path == "/api/v1/support":
                 return self._send(*app.support_ticket(user, payload))
             if path == "/api/v1/learn":
