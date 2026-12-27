@@ -68,17 +68,30 @@ nav.bottom button.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#04
 <button id="dgo" style="width:100%;margin-top:8px">ابحث</button>
 <div id="dres" style="margin-top:12px"></div></div>
 
-<div class="card page" data-page="dose"><h3>🧮 حاسبة جرعات الأطفال</h3>
+<div class="card page" data-page="dose"><h3>🧮 جرعات الأطفال</h3>
 <select id="cdrug" style="width:100%;padding:13px;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font-size:16px">
 <option value="paracetamol">Paracetamol باراسيتامول</option>
 <option value="ibuprofen">Ibuprofen إيبوبروفين</option>
 <option value="amoxicillin">Amoxicillin أموكسيسيلين</option>
 <option value="cetirizine">Cetirizine سيتريزين</option></select>
 <input id="cweight" type="number" placeholder="الوزن بالكيلو">
-<input id="cage" type="number" placeholder="السن بالشهور">
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+<input id="cageY" type="number" placeholder="السن: سنة">
+<input id="cageM" type="number" placeholder="شهر">
+<input id="cageD" type="number" placeholder="يوم"></div>
 <input id="cconc" type="number" placeholder="تركيز الشراب مجم/مل (اختياري، مثال 24 لسيتال 120/5)">
 <button id="cgo" style="width:100%">احسب الجرعة</button>
 <div id="cres" style="margin-top:12px"></div></div>
+
+<div class="card page" data-page="dose"><h3>🧮 جرعات الكبار</h3>
+<select id="adrug" style="width:100%;padding:13px;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font-size:16px">
+<option value="paracetamol">Paracetamol باراسيتامول</option>
+<option value="ibuprofen">Ibuprofen إيبوبروفين</option>
+<option value="amoxicillin">Amoxicillin أموكسيسيلين</option>
+<option value="cetirizine">Cetirizine سيتريزين</option>
+<option value="omeprazole">Omeprazole أوميبرازول</option></select>
+<button id="ago" style="width:100%;margin-top:8px">اعرض جرعة الكبار</button>
+<div id="ares" style="margin-top:12px"></div></div>
 
 <div class="card page" data-page="cases"><h3>📋 روشتات الحالات الشائعة</h3>
 <select id="caseSel" style="width:100%;padding:13px;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font-size:16px">
@@ -198,7 +211,7 @@ document.getElementById("cgo").onclick=async()=>{
  const box=document.getElementById("cres");
  const qs=new URLSearchParams({drug:document.getElementById("cdrug").value,
   weight:document.getElementById("cweight").value,
-  age_months:document.getElementById("cage").value,
+  age_months:(+document.getElementById("cageY").value||0)*12+(+document.getElementById("cageM").value||0)+(+document.getElementById("cageD").value||0)/30,
   conc:document.getElementById("cconc").value});
  const r=await fetch("/api/v1/dose-calc?"+qs,{headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
  const d=await r.json();
@@ -271,5 +284,18 @@ document.addEventListener("DOMContentLoaded",()=>{
  const read=document.querySelector('[data-page="read"]');
  ["status","results"].forEach(id=>{const el=document.getElementById(id);if(el&&read)read.appendChild(el)});
 });
+</script>
+<script>
+document.getElementById("ago").onclick=async()=>{
+ const box=document.getElementById("ares");
+ const r=await fetch("/api/v1/dose-calc?mode=adult&drug="+document.getElementById("adrug").value,
+  {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
+ const d=await r.json();
+ if(r.status===401){box.textContent="سجل دخول الأول.";return}
+ if(d.error){box.textContent=d.error;return}
+ box.innerHTML=`<div class="item"><div class="raw">${d.drug}</div>
+ <div class="cand">الجرعة: ${d.dose_text}</div><div class="cand">${d.max_text}</div>
+ <div class="score">${d.review}</div></div>`;
+};
 </script>
 </body></html>
