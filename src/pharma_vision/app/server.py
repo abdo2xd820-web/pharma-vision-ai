@@ -217,7 +217,7 @@ class App:
     def _send_reset_email(self, email: str, code: str) -> bool:
         import os, smtplib
         from email.message import EmailMessage
-        user = os.environ.get("SMTP_USER"); pw = os.environ.get("SMTP_PASS")
+        user = os.environ.get("SMTP_USER") or os.environ.get("STAMP USER"); pw = os.environ.get("SMTP_PASS") or os.environ.get("STAMPPASS")
         if not user or not pw:
             return False
         msg = EmailMessage()
