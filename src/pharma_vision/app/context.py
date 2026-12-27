@@ -39,6 +39,8 @@ def apply_context(items):
         return {"specialty": None, "votes": votes}
     for it in items:
         for c in it.get("candidates") or []:
+            if (c.get("evidence") or {}).get("pharmacist_alias"):
+                continue  # taught correction: context never demotes it
             name = c["name"]; ing = c.get("ingredient")
             if _match(name, SPECIALTIES[spec]) or _match(ing, SPECIALTIES[spec]):
                 c["score"] = round(min(1.0, c["score"] + 0.05), 4)
@@ -49,6 +51,10 @@ def apply_context(items):
                         c["score"] = round(max(0.0, c["score"] - 0.05), 4)
                         c.setdefault("evidence", {})["context_mismatch"] = other
                         break
-        it["candidates"] = sorted(it.get("candidates") or [],
-                                   key=lambda c: -c["score"])
+        cands = it.get("candidates") or []
+        pinned = [c for c in cands
+                  if (c.get("evidence") or {}).get("pharmacist_alias")]
+        rest = sorted((c for c in cands if c not in pinned),
+                      key=lambda c: -c["score"])
+        it["candidates"] = pinned + rest
     return {"specialty": spec, "votes": votes}
