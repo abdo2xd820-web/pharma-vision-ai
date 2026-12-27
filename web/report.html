@@ -64,7 +64,12 @@ nav.bottom button.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#04
 <input id="email" type="email" placeholder="الإيميل">
 <input id="pass" type="password" placeholder="كلمة السر (10 حروف أو أكتر)">
 <button id="reg">إنشاء حساب</button><button id="login" class="ghost">دخول</button>
-<div id="auth" style="margin-top:10px;color:#2dd4bf"></div></div>
+<div id="auth" style="margin-top:10px;color:#2dd4bf"></div>
+<button id="forgot" class="ghost" style="width:100%">نسيت الباسورد؟</button>
+<div id="resetBox" style="display:none">
+<input id="resetCode" placeholder="كود إعادة التعيين">
+<input id="resetPw" type="password" placeholder="الباسورد الجديد">
+<button id="resetGo" style="width:100%">غيّر الباسورد</button></div></div>
 
 <div class="card page" data-page="search"><h3>🔎 بحث ذكي في الأدوية</h3>
 <input id="dq" placeholder="اسم الدوا أو المادة الفعالة أو بالعربي">
@@ -539,5 +544,19 @@ document.getElementById("bcCam").onclick=async()=>{
  }
  ["dq","intA","intB","alD","chD","rDrug"].forEach(id=>attach(document.getElementById(id)));
 })();
+</script>
+<script>
+document.getElementById("forgot").onclick=async()=>{
+ const em=document.getElementById("email").value.trim();
+ if(!em){alert("اكتب إيميلك الأول");return}
+ const r=await fetch("/api/v1/auth/request-reset",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})});
+ const d=await r.json();alert(d.message||"تمام");
+ document.getElementById("resetBox").style.display="block";
+};
+document.getElementById("resetGo").onclick=async()=>{
+ const r=await fetch("/api/v1/auth/confirm-reset",{method:"POST",headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({email:document.getElementById("email").value.trim(),code:resetCode.value.trim(),new_password:resetPw.value})});
+ const d=await r.json();alert(r.ok?"✅ اتغير الباسورد، ادخل بيه دلوقتي":"❌ "+(d.error||r.status));
+};
 </script>
 </body></html>
