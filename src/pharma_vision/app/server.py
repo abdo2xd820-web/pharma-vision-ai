@@ -217,7 +217,7 @@ class App:
     def _send_reset_email(self, email: str, code: str) -> bool:
         import os, smtplib
         from email.message import EmailMessage
-        user = os.environ.get("SMTP_USER") or os.environ.get("STAMP USER"); pw = os.environ.get("SMTP_PASS") or os.environ.get("STAMPPASS")
+        user = os.environ.get("SMTP_USER") or os.environ.get("STAMP USER"); pw = (os.environ.get("SMTP_PASS") or os.environ.get("STAMPPASS") or "").replace(" ", "")
         if not user or not pw:
             return False
         msg = EmailMessage()
@@ -229,7 +229,8 @@ class App:
                                   int(os.environ.get("SMTP_PORT", "465")), timeout=15) as srv:
                 srv.login(user, pw); srv.send_message(msg)
             return True
-        except Exception:
+        except Exception as exc:
+            print('reset email failed:', type(exc).__name__, str(exc)[:120], flush=True)
             return False
 
     def confirm_reset(self, payload: dict) -> tuple[int, dict]:
