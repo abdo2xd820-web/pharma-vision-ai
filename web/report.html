@@ -227,7 +227,7 @@ document.getElementById("dgo").onclick=async()=>{
  const q=document.getElementById("dq").value.trim();const box=document.getElementById("dres");
  if(!q)return;box.textContent="بدور...";
  try{
-  const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),{headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
+  const r=await fetch("/api/v1/drug-search?lite=1&q="+encodeURIComponent(q),{headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
   const d=await r.json();
   if(r.status===401){box.textContent="سجل دخول الأول عشان تبحث.";return}
   box.innerHTML=(d.results||[]).map(x=>`<div class="item"><div class="raw">${x.name}</div>
@@ -335,7 +335,7 @@ document.getElementById("ago").onclick=async()=>{
 document.getElementById("doseDrugGo").onclick=async()=>{
  const box=document.getElementById("doseDrugRes");box.textContent="بدور...";
  const q=document.getElementById("doseDrugSearch").value;
- const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),
+ const r=await fetch("/api/v1/drug-search?lite=1&q="+encodeURIComponent(q),
   {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
  const d=await r.json();
  if(r.status===401){box.textContent="سجل دخول الأول.";return}
@@ -353,7 +353,7 @@ document.getElementById("doseDrugGo").onclick=async()=>{
 document.getElementById("adultDrugGo").onclick=async()=>{
  const box=document.getElementById("adultDrugRes");box.textContent="بدور...";
  const q=document.getElementById("adultDrugSearch").value;
- const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),
+ const r=await fetch("/api/v1/drug-search?lite=1&q="+encodeURIComponent(q),
   {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
  const d=await r.json();
  if(r.status===401){box.textContent="سجل دخول الأول.";return}
@@ -463,7 +463,7 @@ function pickDoseDrug(k){
    clearTimeout(timer);
    const q=inp.value.trim(); if(q.length<2){res.innerHTML="";return}
    timer=setTimeout(async()=>{
-    const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),
+    const r=await fetch("/api/v1/drug-search?lite=1&q="+encodeURIComponent(q),
      {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
     const d=await r.json();
     const known=adult?["paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole"]
@@ -476,7 +476,7 @@ function pickDoseDrug(k){
       <div class="cand">المادة: ${(x.ingredients||[]).join(" + ")||"—"}</div>
       ${x.pregnancy_info?`<div class="cand">🤰 كاتيجوري ${x.pregnancy_info.category} — الحمل: ${x.pregnancy_info.pregnancy} • الرضاعة: ${x.pregnancy_info.lactation}</div>`:""}
       ${k?"":'<div class="score">جرعته لسه مش في الحاسبة</div>'}</div>`}).join("");
-   },350);
+   },120);
   });
  }
  window.chooseDrug=function(k,name,adult){
@@ -525,7 +525,7 @@ document.getElementById("bcCam").onclick=async()=>{
    clearTimeout(timer);const q=inp.value.trim();
    if(q.length<2){res.innerHTML="";return}
    timer=setTimeout(async()=>{
-    const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),
+    const r=await fetch("/api/v1/drug-search?lite=1&q="+encodeURIComponent(q),
      {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
     const d=await r.json();
     res.innerHTML=(d.results||[]).slice(0,6).map(x=>
@@ -534,7 +534,7 @@ document.getElementById("bcCam").onclick=async()=>{
       <div class="cand">المادة: ${(x.ingredients||[]).join(" + ")||"—"}</div>
       ${x.pregnancy_info?`<div class="cand">🤰 كاتيجوري ${x.pregnancy_info.category} — الحمل: ${x.pregnancy_info.pregnancy} • الرضاعة: ${x.pregnancy_info.lactation}</div>`:""}
       </div>`).join("");
-   },350);
+   },120);
   });
  }
  ["dq","intA","intB","alD","chD","rDrug"].forEach(id=>attach(document.getElementById(id)));
