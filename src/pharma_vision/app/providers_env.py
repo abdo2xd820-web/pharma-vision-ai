@@ -36,7 +36,7 @@ def _enhance(image: bytes) -> bytes:
     except Exception:
         return image
 def fetch_readings(image: bytes) -> list:
-    b64=base64.b64encode(_enhance(image)).decode()
+    b64=base64.b64encode(image).decode()  # enhancement A/B worsened raw readings 2026-12-27, disabled
     msg=[{"role":"user","content":[{"type":"text","text":PROMPT},
         {"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}"}}]}]
     jobs=[]
