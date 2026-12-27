@@ -4,7 +4,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 PROMPT=("You are an expert pharmacist reading an Egyptian handwritten prescription. "
         "Doctors write fast: letters merge, i dots and t crosses drift, capitals look like "
         "lowercase. Read each drug line letter by letter from the ink only. Common Egyptian "
-        "patterns: -dal, -zin, -mab, -tin, -lol, -pril, -sartan endings; Mornidal, Iverzine, "
+        "patterns: -dal, -zin, -mab, -tin, -lol, -pril, -sartan, -lex, -rex, -mix, -mex, -max endings; letters with descenders (y, g, j, p) drop far below the line and are easy to miss; the written strength must fit the brand: if 200 is written, do not name a brand that has no 200 strength; count the drug lines first, then read that many lines, no more, no fewer; Mornidal, Iverzine, "
         "Juliea are real examples of how ink maps to brands. First decide the specialty from the whole prescription and let it guide unclear lines: an unclear drug in a neurology prescription is a neurology drug, never a hemorrhoid one. Use the clinical context silently, "
         "never output it. Output ONLY drug lines, one per line, in EXACT top-to-bottom order as written on the prescription, with form and strength if "
         "visible. No specialty, no analysis, no headings, no explanations. Never invent "
@@ -17,8 +17,26 @@ def _call(url, key, payload):
         return json.loads(r.read())
 def _lines(text):
     return [l.strip("-•0123456789. ") for l in text.splitlines() if l.strip()]
+def _enhance(image: bytes) -> bytes:
+    """Mild contrast/sharpen/upscale so merged ink separates for the
+    vision models. Falls back to the original bytes on any failure."""
+    try:
+        import io
+        from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+        img = Image.open(io.BytesIO(image)).convert("RGB")
+        if img.width < 1400:
+            img = img.resize((1400, int(img.height * 1400 / img.width)),
+                             Image.LANCZOS)
+        img.thumbnail((1800, 1800), Image.LANCZOS)
+        img = ImageOps.autocontrast(img, cutoff=1)
+        img = ImageEnhance.Sharpness(img).enhance(1.6)
+        img = img.filter(ImageFilter.UnsharpMask(radius=2, percent=80))
+        out = io.BytesIO(); img.save(out, "JPEG", quality=88)
+        return out.getvalue()
+    except Exception:
+        return image
 def fetch_readings(image: bytes) -> list:
-    b64=base64.b64encode(image).decode()
+    b64=base64.b64encode(_enhance(image)).decode()
     msg=[{"role":"user","content":[{"type":"text","text":PROMPT},
         {"type":"image_url","image_url":{"url":f"data:image/jpeg;base64,{b64}"}}]}]
     jobs=[]
