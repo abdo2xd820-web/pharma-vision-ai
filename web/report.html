@@ -390,4 +390,20 @@ function pickDoseDrug(k){
  ["aageY","aageM","aageD"].forEach(id=>document.getElementById(id).addEventListener("input",upd));
 })();
 </script>
+<script>
+// Login gate: no menus/pages before sign-in.
+(function(){
+ function gate(){
+  const logged=!!localStorage.getItem("tok");
+  document.querySelector("nav.bottom").style.display=logged?"flex":"none";
+  document.querySelectorAll(".grid").forEach(g=>g.style.display=logged?"grid":"none");
+  if(!logged){
+   document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.dataset.page==="home"));
+  }
+ }
+ window.__gate=gate;
+ document.addEventListener("DOMContentLoaded",gate);
+ setInterval(gate,1500);
+})();
+</script>
 </body></html>
