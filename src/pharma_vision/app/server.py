@@ -1139,7 +1139,7 @@ def make_handler(app: App):
                 return self._send(401, {"error": "unauthorized"})
             if path == "/api/v1/drug-search":
                 from .drug_search import search as _ds
-                return self._send(200, _ds((query.get("q") or [""])[0]))
+                return self._send(200, _ds((query.get("q") or [""])[0], lite=(query.get("lite") or [""])[0]=="1"))
             if path == "/api/v1/dose-calc":
                 from .dose_calc import calculate as _dc, calculate_adult as _da
                 g=lambda k:(query.get(k) or [None])[0]
