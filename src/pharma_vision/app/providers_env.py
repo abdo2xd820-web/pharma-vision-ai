@@ -47,7 +47,7 @@ def fetch_readings(image: bytes) -> list:
         # Free second primary (OpenAI quota is $0): a different Gemini
         # model gives an independent vote without paid credits.
         jobs.append(("gemini_flash","https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-                     (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),{"model":"gemini-2.5-flash","messages":msg,"temperature":0}))
+                     (os.environ.get("GEMINI_API_KEY") or os.environ.get("gemini")),{"model":"gemini-3.5-flash","messages":msg,"temperature":0}))
     _oa = next((os.environ[k] for k in
                 ("openaii", "OPENAI_API_KEY", "openai", "Openai", "OPENAI")
                 if os.environ.get(k)), None)
