@@ -30,7 +30,7 @@ def _index():
 def _norm(s):
     return re.sub(r"[^a-z0-9\u0600-\u06FF]+", "", (s or "").lower())
 
-def search(q, limit=20, lite=False):
+def search(q, limit=20, lite=False, _fuzzy=True):
     q = (q or "").strip()
     if len(q) < 2:
         return {"results": []}
@@ -55,7 +55,7 @@ def search(q, limit=20, lite=False):
         elif nq in nk or nq in nn: score = 60
         elif q in arabic: score = 70
         elif any(nq in i for i in ning): score = 40
-        elif len(nq)>=3:
+        elif _fuzzy and len(nq)>=3:
             # Fuzzy: user may not remember all letters / spelling.
             first=_norm(name.split()[0]) if name.split() else ""
             ratio=difflib.SequenceMatcher(None,nq,first).ratio()
@@ -66,6 +66,8 @@ def search(q, limit=20, lite=False):
                    ("paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole")):
                 score+=15
             scored.append((score, name, key, e))
+    if _fuzzy and len(scored)>=6:
+        return search(q, limit, lite, _fuzzy=False)
     scored.sort(key=lambda t: (-t[0], len(t[1]), t[1].lower()))
     # Dedupe pack-size variants: one result per base brand (first two words).
     seen=set(); deduped=[]
