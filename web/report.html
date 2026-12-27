@@ -49,6 +49,14 @@ a{color:#2dd4bf;text-decoration:none;font-size:14px}
 <button id="cgo" style="width:100%">احسب الجرعة</button>
 <div id="cres" style="margin-top:12px"></div></div>
 
+<div class="card"><h3>📋 روشتات الحالات الشائعة</h3>
+<select id="caseSel" style="width:100%;padding:13px;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;font-size:16px">
+<option value="common_cold">نزلة برد</option><option value="gastroenteritis">نزلة معوية</option>
+<option value="uti">التهاب مجرى البول</option><option value="allergic_rhinitis">حساسية أنف</option>
+<option value="gerd">ارتجاع معدة</option><option value="tension_headache">صداع توتري</option></select>
+<button id="caseGo" style="width:100%;margin-top:8px">اعرض الحالة</button>
+<div id="caseRes" style="margin-top:12px"></div></div>
+
 <div class="card"><h3 id="readTitle">قراءة روشتة</h3>
 <div class="drop" id="drop"><span id="pickLabel">📷 دوس هنا واختار صورة الروشتة</span><br><small id="nonameLabel">من غير اسم المريض</small></div>
 <input type="file" id="f" accept="image/*" hidden>
@@ -159,6 +167,22 @@ document.getElementById("cgo").onclick=async()=>{
  <div class="cand">الجرعة: ${d.dose_mg[0]}-${d.dose_mg[1]} مجم ${d.dose_ml?"("+d.dose_ml[0]+"-"+d.dose_ml[1]+" مل)":""} — ${d.interval}</div>
  ${d.max_day_mg?`<div class="cand">الحد الأقصى في اليوم: ${d.max_day_mg} مجم</div>`:""}
  <div class="cand">${d.note||""}</div><div class="score">${d.review}</div></div>`;
+};
+</script>
+<script>
+document.getElementById("caseGo").onclick=async()=>{
+ const box=document.getElementById("caseRes");
+ const r=await fetch("/api/v1/cases?id="+document.getElementById("caseSel").value,
+  {headers:{Authorization:"Bearer "+(localStorage.getItem("token")||"")}});
+ const d=await r.json();
+ if(r.status===401){box.textContent="سجل دخول الأول.";return}
+ const li=a=>"<ul>"+a.map(x=>`<li>${x}</li>`).join("")+"</ul>";
+ box.innerHTML=`<div class="item"><div class="raw">${d.title}</div>
+ <div class="cand">${d.explain}</div>
+ <div class="cand"><b>أسئلة التاريخ المرضي:</b>${li(d.history)}</div>
+ <div class="cand"><b>⚠️ علامات خطر:</b>${li(d.red_flags)}</div>
+ <div class="cand"><b>ترشيحات:</b>${li(d.recommendations)}</div>
+ <div class="score">${d.review}</div></div>`;
 };
 </script>
 </body></html>
