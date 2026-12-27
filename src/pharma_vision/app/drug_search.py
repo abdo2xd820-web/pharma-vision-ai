@@ -30,7 +30,7 @@ def _index():
 def _norm(s):
     return re.sub(r"[^a-z0-9\u0600-\u06FF]+", "", (s or "").lower())
 
-def search(q, limit=20, lite=False, _fuzzy=True):
+def search(q, limit=20, lite=False, _fuzzy=False):
     q = (q or "").strip()
     if len(q) < 2:
         return {"results": []}
@@ -66,8 +66,8 @@ def search(q, limit=20, lite=False, _fuzzy=True):
                    ("paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole")):
                 score+=15
             scored.append((score, name, key, e))
-    if _fuzzy and len(scored)>=6:
-        return search(q, limit, lite, _fuzzy=False)
+    if not _fuzzy and len(scored)<6:
+        return search(q, limit, lite, _fuzzy=True)
     scored.sort(key=lambda t: (-t[0], len(t[1]), t[1].lower()))
     # Dedupe pack-size variants: one result per base brand (first two words).
     seen=set(); deduped=[]
