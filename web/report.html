@@ -435,4 +435,40 @@ function pickDoseDrug(k){
  inp.addEventListener("keydown",e=>{if(e.key==="Enter")send()});
 })();
 </script>
+<script>
+// Autocomplete: choose drug by name while typing.
+(function(){
+ function attach(inputId,resId,adult){
+  const inp=document.getElementById(inputId),res=document.getElementById(resId);
+  let timer;
+  inp.addEventListener("input",()=>{
+   clearTimeout(timer);
+   const q=inp.value.trim(); if(q.length<2){res.innerHTML="";return}
+   timer=setTimeout(async()=>{
+    const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),
+     {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
+    const d=await r.json();
+    const known=adult?["paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole"]
+                     :["paracetamol","ibuprofen","amoxicillin","cetirizine"];
+    res.innerHTML=(d.results||[]).slice(0,6).map(x=>{
+     const ing=(x.ingredients||[]).join(" ").toLowerCase();
+     const k=known.find(k=>ing.includes(k));
+     return `<div class="item" style="cursor:pointer" onclick="chooseDrug('${k||""}','${x.name.replace(/'/g,"")} ',${adult})">
+      <div class="raw">${x.name}</div>
+      <div class="cand">المادة: ${(x.ingredients||[]).join(" + ")||"—"}</div>
+      ${k?"":'<div class="score">جرعته لسه مش في الحاسبة</div>'}</div>`}).join("");
+   },350);
+  });
+ }
+ window.chooseDrug=function(k,name,adult){
+  if(!k)return;
+  if(adult){document.getElementById("adrug").value=k;
+   document.getElementById("adultDrugSearch").value=name.trim();
+   document.getElementById("ago").click();}
+  else pickDoseDrug(k);
+ };
+ attach("doseDrugSearch","doseDrugRes",false);
+ attach("adultDrugSearch","adultDrugRes",true);
+})();
+</script>
 </body></html>
