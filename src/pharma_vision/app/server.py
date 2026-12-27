@@ -1192,6 +1192,9 @@ def make_handler(app: App):
                 return self._send(*app.support_ticket(user, payload))
             if path == "/api/v1/learn":
                 return self._send(*app.learn_alias(user, payload))
+            if path == "/api/v1/ai-scope":
+                from .ai_scope import ask as _ask
+                return self._send(200, _ask(payload.get("text","")))
             if path == "/api/v1/symptom-bot":
                 from .symptom_bot import answer as _sb
                 return self._send(200, _sb(payload.get("text","")))
