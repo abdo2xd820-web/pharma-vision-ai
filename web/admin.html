@@ -14,10 +14,17 @@ button{background:#2ee6c8;color:#0b1220;font-weight:bold;cursor:pointer}</style>
 <div id="out"></div>
 <script>
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let TOK='';
+async function resetPw(em){
+ const np=prompt('باسورد جديد لـ '+em+' (8 حروف على الأقل)');
+ if(!np)return;
+ const r=await fetch('/api/v1/admin/reset-password',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOK},body:JSON.stringify({email:em,new_password:np})});
+ const d=await r.json(); alert(r.ok?'✅ اتغير باسورد '+em:'❌ '+(d.error||r.status));
+}
 async function load(){
  const r=await fetch('/api/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({email:email.value,password:pass.value})});
- const d=await r.json(); if(!r.ok){msg.textContent='❌ '+(d.error||r.status);return}
+ const d=await r.json(); TOK=d.token||''; if(!r.ok){msg.textContent='❌ '+(d.error||r.status);return}
  const r2=await fetch('/api/v1/admin/overview',{method:'POST',
   headers:{'Content-Type':'application/json','Authorization':'Bearer '+d.token},body:'{}'});
  const o=await r2.json(); if(!r2.ok){msg.textContent='❌ '+(o.error||r2.status)+' — الحساب ده مش أدمن';return}
@@ -25,7 +32,7 @@ async function load(){
  const tbl=(title,rows,cols)=>`<div class="card"><h2>${title} (${rows.length})</h2><table>`+
   rows.map(x=>'<tr>'+cols.map(c=>`<td>${esc(x[c])}</td>`).join('')+'</tr>').join('')+'</table></div>';
  out.innerHTML=`<div class="card"><h2>📊 الأرقام</h2>مستخدمين: ${o.counts.users} • دعم مفتوح: ${o.counts.support_open} • أدوية اتعلمها: ${o.counts.learned} • قراءات: ${o.counts.readings}</div>`
- +tbl('👥 المستخدمين',o.users,['email','role','display_name'])
+ +`<div class="card"><h2>👥 المستخدمين (${o.users.length})</h2><table>`+o.users.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td><button style="width:auto;padding:6px 12px" onclick="resetPw('${esc(u.email)}')">إعادة تعيين الباسورد</button></td></tr>`).join('')+'</table></div>'
  +tbl('🛟 رسائل الدعم',o.support,['subject','message','status','created_at'])
  +tbl('🧠 اللي اتعلمه من الصيادلة',o.learned,['ink','drug','confirmations'])
  +tbl('📄 آخر القراءات',o.readings,['raw_lines','created_at']);
