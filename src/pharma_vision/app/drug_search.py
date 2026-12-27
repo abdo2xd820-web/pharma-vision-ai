@@ -6,7 +6,7 @@ Prices are intentionally absent until an official auto-updating
 source exists (marvin's standing rule).
 """
 from __future__ import annotations
-import gzip, json, os, re
+import difflib, gzip, json, os, re
 from pathlib import Path
 
 _CACHE = None
@@ -50,6 +50,11 @@ def search(q, limit=20):
         elif nq in nk or nq in nn: score = 60
         elif q in arabic: score = 70
         elif any(nq in _norm(i) for i in ings): score = 40
+        elif len(nq)>=3:
+            # Fuzzy: user may not remember all letters / spelling.
+            first=_norm(name.split()[0]) if name.split() else ""
+            ratio=difflib.SequenceMatcher(None,nq,first).ratio()
+            if ratio>=0.62: score=int(30*ratio)
         if score:
             scored.append((score, name, key, e))
     scored.sort(key=lambda t: (-t[0], len(t[1]), t[1].lower()))
