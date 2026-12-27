@@ -93,6 +93,9 @@ nav.bottom button.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#04
 <option value="amoxicillin">Amoxicillin أموكسيسيلين</option>
 <option value="cetirizine">Cetirizine سيتريزين</option>
 <option value="omeprazole">Omeprazole أوميبرازول</option></select>
+<input id="adultDrugSearch" placeholder="أو دور باسم الدوا التجاري">
+<button id="adultDrugGo" class="ghost" style="width:100%">دور بالدوا</button>
+<div id="adultDrugRes" style="margin:8px 0"></div>
 <button id="ago" style="width:100%;margin-top:8px">اعرض جرعة الكبار</button>
 <div id="ares" style="margin-top:12px"></div></div>
 
@@ -318,6 +321,24 @@ document.getElementById("doseDrugGo").onclick=async()=>{
   <div class="cand">المادة: ${(x.ingredients||[]).join(" + ")||"—"} • ${(x.strengths||[]).join(", ")}</div>
   ${k?`<button onclick="document.getElementById('cdrug').value='${k}';document.getElementById('cres').scrollIntoView()">احسب جرعته للأطفال</button>`:
       `<div class="score">جرعة الأطفال للدوا ده لسه مش في الحاسبة</div>`}</div>`}).join("")||"مفيش نتيجة.";
+};
+</script>
+<script>
+document.getElementById("adultDrugGo").onclick=async()=>{
+ const box=document.getElementById("adultDrugRes");box.textContent="بدور...";
+ const q=document.getElementById("adultDrugSearch").value;
+ const r=await fetch("/api/v1/drug-search?q="+encodeURIComponent(q),
+  {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
+ const d=await r.json();
+ if(r.status===401){box.textContent="سجل دخول الأول.";return}
+ const known=["paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole"];
+ box.innerHTML=(d.results||[]).slice(0,5).map(x=>{
+  const ing=(x.ingredients||[]).join(" ").toLowerCase();
+  const k=known.find(k=>ing.includes(k));
+  return `<div class="item"><div class="raw">${x.name}</div>
+  <div class="cand">المادة: ${(x.ingredients||[]).join(" + ")||"—"} • ${(x.strengths||[]).join(", ")}</div>
+  ${k?`<button onclick="document.getElementById('adrug').value='${k}';document.getElementById('ago').click()">اعرض جرعة الكبار</button>`:
+      `<div class="score">جرعة الكبار للدوا ده لسه مش في الحاسبة</div>`}</div>`}).join("")||"مفيش نتيجة.";
 };
 </script>
 </body></html>
