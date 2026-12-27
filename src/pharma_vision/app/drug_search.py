@@ -56,6 +56,10 @@ def search(q, limit=20):
             ratio=difflib.SequenceMatcher(None,nq,first).ratio()
             if ratio>=0.62: score=int(30*ratio)
         if score:
+            # Common dose-calculator drugs first in suggestions.
+            if any(k in _norm(i) for i in ings for k in
+                   ("paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole")):
+                score+=15
             scored.append((score, name, key, e))
     scored.sort(key=lambda t: (-t[0], len(t[1]), t[1].lower()))
     # Dedupe pack-size variants: one result per base brand (first two words).
