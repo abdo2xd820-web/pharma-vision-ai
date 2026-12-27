@@ -1140,6 +1140,10 @@ def make_handler(app: App):
             if path == "/api/v1/drug-search":
                 from .drug_search import search as _ds
                 return self._send(200, _ds((query.get("q") or [""])[0]))
+            if path == "/api/v1/dose-calc":
+                from .dose_calc import calculate as _dc
+                g=lambda k:(query.get(k) or [None])[0]
+                return self._send(200, _dc(g("drug"), g("weight"), g("age_months"), g("conc")))
             if path == "/api/v1/me":
                 return self._send(200, app._public_user(user))
             if path == "/api/v1/prescriptions":
