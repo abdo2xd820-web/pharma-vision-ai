@@ -209,7 +209,28 @@ class App:
             if row:
                 conn.execute("INSERT OR REPLACE INTO reset_codes VALUES (?,?,?)",
                              (email, code, _t.time() + 1800))
-        return 200, {"ok": True, "message": "لو الإيميل مسجل، الكود وصل للأدمن يبعتهولك، صالح 30 دقيقة."}
+        sent = False
+        if row:
+            sent = self._send_reset_email(email, code)
+        return 200, {"ok": True, "message": ("الكود اتبعت على إيميلك، صالح 30 دقيقة." if sent else "لو الإيميل مسجل، الكود جاهز عند الأدمن يبعتهولك، صالح 30 دقيقة.")}
+
+    def _send_reset_email(self, email: str, code: str) -> bool:
+        import os, smtplib
+        from email.message import EmailMessage
+        user = os.environ.get("SMTP_USER"); pw = os.environ.get("SMTP_PASS")
+        if not user or not pw:
+            return False
+        msg = EmailMessage()
+        msg["Subject"] = "كود إعادة تعيين الباسورد — PHARMA VISION AI"
+        msg["From"] = user; msg["To"] = email
+        msg.set_content(f"كود إعادة تعيين الباسورد: {code}\nصالح 30 دقيقة. لو مطلبتش الكود تجاهل الرسالة.")
+        try:
+            with smtplib.SMTP_SSL(os.environ.get("SMTP_HOST", "smtp.gmail.com"),
+                                  int(os.environ.get("SMTP_PORT", "465")), timeout=15) as srv:
+                srv.login(user, pw); srv.send_message(msg)
+            return True
+        except Exception:
+            return False
 
     def confirm_reset(self, payload: dict) -> tuple[int, dict]:
         import time as _t
