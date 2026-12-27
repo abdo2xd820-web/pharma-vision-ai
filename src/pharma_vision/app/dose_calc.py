@@ -28,8 +28,12 @@ def calculate(drug, weight_kg, age_months=None, conc_mg_per_ml=None):
         return {"error":"دخل الوزن بالكيلو."}
     if w <= 0 or w > 120:
         return {"error":"الوزن مش منطقي."}
-    if age_months is not None and d.get("min_age_months") and float(age_months) < d["min_age_months"]:
-        return {"error":f"مش موصى بيه تحت {d['min_age_months']} شهر، راجع الطبيب."}
+    if age_months is None or float(age_months) <= 0:
+        return {"error":"دخل السن سنة وشهر ويوم الأول عشان نتأكد إنه مناسب."}
+    if float(age_months) > 216:
+        return {"error":"السن ده مش أطفال، استخدم جرعات الكبار."}
+    if d.get("min_age_months") and float(age_months) < d["min_age_months"]:
+        return {"error":f"⚠️ مش مناسب للسن ده: الدوا ده مش موصى بيه تحت {d['min_age_months']} شهر. مش هنعرض جرعة، راجع الطبيب."}
     out = {"drug":d["label"],"interval":d["interval"],"note":d.get("note"),
            "review":"ترشيح للحساب — راجعه قبل الاستخدام."}
     if "per_dose_mg_kg" in d:
