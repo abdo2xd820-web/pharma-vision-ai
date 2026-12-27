@@ -1200,7 +1200,7 @@ def make_handler(app: App):
                 kind=payload.get("kind","")
                 if kind=="interaction": return self._send(200,_ex.interaction(payload.get("a",""),payload.get("b","")))
                 if kind=="renal": return self._send(200,_ex.crcl(float(payload.get("age",0)),float(payload.get("weight",0)),float(payload.get("scr",0)),bool(payload.get("female"))))
-                if kind=="iv": return self._send(200,_ex.iv_maintenance(float(payload.get("weight",0))))
+                if kind=="organ": return self._send(200,_ex.organ(payload.get("drug","")))
                 if kind=="allergy": return self._send(200,_ex.allergy(payload.get("allergen",""),payload.get("drug","")))
                 if kind=="child": return self._send(200,_ex.child_check(payload.get("drug",""),float(payload.get("age",0))))
                 return self._send(400,{"error":"unknown kind"})
