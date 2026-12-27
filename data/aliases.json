@@ -195,14 +195,14 @@
   "reviewer": "marvin-sample-20261219"
  },
  "mimimex": {
-  "drug": "Calmi Mix",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
  },
  "mimix": {
-  "drug": "Calmi Mix",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261219"
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
  },
  "kembarita": {
   "drug": "Karbalta",
@@ -210,19 +210,9 @@
   "reviewer": "marvin-sample-20261220"
  },
  "milimax": {
-  "drug": "Calmi Mix",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
- },
- "anytmia": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
- },
- "anyma": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
  },
  "kembelta": {
   "drug": "Karbalta",
@@ -235,39 +225,9 @@
   "reviewer": "marvin-sample-20261220"
  },
  "neimex": {
-  "drug": "Calmi Mix",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
- },
- "amyrix": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
- },
- "argimia": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
- },
- "argimiia": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
- },
- "arginax": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
- },
- "argina": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
- },
- "anytimex": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-sample-20261220"
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
  },
  "kewbalta": {
   "drug": "Karbalta",
@@ -275,34 +235,19 @@
   "reviewer": "marvin-sample-20261220"
  },
  "nimimex": {
-  "drug": "Calmi Mix",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261220"
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
  },
  "milimex": {
-  "drug": "Calmi Mix",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261224"
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
  },
  "mimex": {
-  "drug": "Calmi Mix",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261220"
- },
- "anytmix": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261220"
- },
- "amymax": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261220"
- },
- "aptomix": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261220"
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
  },
  "kevelex": {
   "drug": "Movelex",
@@ -314,43 +259,8 @@
   "reviewed": false,
   "reviewer": "marvin-ckd-20261222"
  },
- "amyline": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261222"
- },
- "atymia": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261224"
- },
  "kenbelta": {
   "drug": "Karbalta",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261224"
- },
- "antinex": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261224"
- },
- "amyril": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261224"
- },
- "anginox": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261224"
- },
- "arzmix": {
-  "drug": "Enzymax",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261224"
- },
- "apymex": {
-  "drug": "Enzymax",
   "reviewed": false,
   "reviewer": "marvin-ckd-20261224"
  },
@@ -360,9 +270,9 @@
   "reviewer": "marvin-ckd-20261224"
  },
  "nnimix": {
-  "drug": "Calmi Mix",
-  "reviewed": false,
-  "reviewer": "marvin-ckd-20261224"
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
  },
  "kombiltn": {
   "drug": "Karbalta",
@@ -373,5 +283,25 @@
   "drug": "Movelex",
   "reviewed": false,
   "reviewer": "marvin-ckd-20261224"
+ },
+ "neurimex": {
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
+ },
+ "nurimex": {
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
+ },
+ "neurimax": {
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
+ },
+ "nurmex": {
+  "drug": "Neurimax",
+  "reviewed": true,
+  "reviewer": "marvin-correction-20261227"
  }
 }
