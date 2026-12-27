@@ -1141,9 +1141,9 @@ def make_handler(app: App):
                 from .drug_search import search as _ds
                 return self._send(200, _ds((query.get("q") or [""])[0]))
             if path == "/api/v1/dose-calc":
-                from .dose_calc import calculate as _dc
+                from .dose_calc import calculate as _dc, calculate_adult as _da
                 g=lambda k:(query.get(k) or [None])[0]
-                return self._send(200, _dc(g("drug"), g("weight"), g("age_months"), g("conc")))
+                return self._send(200, _da(g("drug")) if g("mode")=="adult" else _dc(g("drug"), g("weight"), g("age_months"), g("conc")))
             if path == "/api/v1/cases":
                 from .cases import list_cases, get_case
                 cid=(query.get("id") or [None])[0]
