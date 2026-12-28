@@ -286,6 +286,11 @@ class App:
         with self.db() as conn:
             if action == "toggle":
                 conn.execute("UPDATE users SET is_active=1-is_active WHERE lower(email)=?", (email,))
+            elif action == "pro":
+                conn.execute("CREATE TABLE IF NOT EXISTS user_plans(email TEXT PRIMARY KEY, plan TEXT)")
+                row = conn.execute("SELECT plan FROM user_plans WHERE lower(email)=?", (email,)).fetchone()
+                new = "free" if row and row[0] == "pro" else "pro"
+                conn.execute("INSERT OR REPLACE INTO user_plans VALUES (?,?)", (email, new))
             elif action == "delete":
                 conn.execute("DELETE FROM users WHERE lower(email)=?", (email,))
             else:
@@ -880,6 +885,22 @@ class App:
         in the ensemble runner; this endpoint never calls providers)."""
         if not can(user["role"], "review"):
             return 403, {"error": "forbidden"}
+        # Free plan: 5 readings/day. Pro (admin-activated) unlimited.
+        if user["role"] != "admin":
+            try:
+                with self.db() as conn:
+                    conn.execute("CREATE TABLE IF NOT EXISTS user_plans(email TEXT PRIMARY KEY, plan TEXT)")
+                    row = conn.execute("SELECT plan FROM user_plans WHERE lower(email)=?",
+                                       (user["email"].lower(),)).fetchone()
+                    plan = row[0] if row else "free"
+                    if plan != "pro":
+                        used = conn.execute(
+                            "SELECT COUNT(*) FROM reading_log WHERE user_id=? AND date(created_at)=date('now')",
+                            (user["user_id"],)).fetchone()[0]
+                        if used >= 5:
+                            return 429, {"error": "خلصت قراءاتك المجانية النهاردة (5). الاشتراك بمبلغ رمزي يفتح قراءات غير محدودة — تواصل مع صاحب التطبيق للتفعيل."}
+            except Exception:
+                pass
         import base64 as _b64, time as _time
         from .pipeline import run_pipeline, pharmacist_report
         try:
