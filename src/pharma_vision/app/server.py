@@ -217,6 +217,21 @@ class App:
     def _send_reset_email(self, email: str, code: str) -> bool:
         import os, smtplib
         from email.message import EmailMessage
+        brevo = os.environ.get("BREVO_KEY")
+        if brevo:
+            import json as _j, urllib.request as _u
+            sender = os.environ.get("SMTP_USER") or "marvinmilad820@gmail.com"
+            body = _j.dumps({"sender": {"email": sender, "name": "PHARMA VISION AI"},
+                "to": [{"email": email}],
+                "subject": "كود إعادة تعيين الباسورد — PHARMA VISION AI",
+                "textContent": f"كود إعادة تعيين الباسورد: {code}\nصالح 30 دقيقة."}).encode()
+            req = _u.Request("https://api.brevo.com/v3/smtp/email", data=body,
+                headers={"api-key": brevo, "Content-Type": "application/json"})
+            try:
+                _u.urlopen(req, timeout=15); return True
+            except Exception as exc:
+                print("brevo failed:", type(exc).__name__, str(exc)[:120], flush=True)
+                return False
         user = os.environ.get("SMTP_USER") or os.environ.get("STAMP USER"); pw = (os.environ.get("SMTP_PASS") or os.environ.get("STAMPPASS") or "").replace(" ", "")
         if not user or not pw:
             return False
