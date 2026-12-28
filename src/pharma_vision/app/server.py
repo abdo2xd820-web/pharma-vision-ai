@@ -292,6 +292,22 @@ class App:
                 return 400, {"error": "action غير معروف"}
         return 200, {"ok": True}
 
+    def barcode_lookup(self, payload: dict) -> tuple[int, dict]:
+        code = str(payload.get("code", "")).strip()
+        drug = str(payload.get("drug", "")).strip()
+        if not code:
+            return 400, {"error": "اكتب رقم الباركود"}
+        with self.db() as conn:
+            conn.execute("CREATE TABLE IF NOT EXISTS barcodes(code TEXT PRIMARY KEY, drug TEXT)")
+            if drug:
+                conn.execute("INSERT OR REPLACE INTO barcodes VALUES (?,?)", (code, drug))
+                return 200, {"ok": True, "code": code, "drug": drug, "saved": True}
+            row = conn.execute("SELECT drug FROM barcodes WHERE code=?", (code,)).fetchone()
+        if row:
+            return 200, {"ok": True, "code": code, "drug": row[0], "found": True}
+        return 200, {"ok": True, "code": code, "found": False,
+                     "message": "الباركود ده مش مربوط بدوا لسه — اكتب اسم الدوا وهنربطه."}
+
     def admin_backup(self, user) -> tuple[int, dict]:
         status, _ = self.admin_overview(user)
         if status != 200:
@@ -1317,6 +1333,8 @@ def make_handler(app: App):
                 return self._send(401, {"error": "unauthorized"})
             if path == "/api/v1/admin/overview":
                 return self._send(*app.admin_overview(user))
+            if path == "/api/v1/barcode":
+                return self._send(*app.barcode_lookup(payload))
             if path == "/api/v1/admin/user-action":
                 return self._send(*app.admin_user_action(user, payload))
             if path == "/api/v1/admin/backup":
