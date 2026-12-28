@@ -143,6 +143,8 @@ nav.bottom button.on{background:linear-gradient(90deg,#2dd4bf,#22c55e);color:#04
 
 <div class="card page" data-page="barcode"><h3>📷 بحث بالباركود</h3>
 <input id="bcCode" placeholder="اكتب رقم الباركود أو امسحه بالكاميرا">
+<input id="bcDrug" placeholder="اسم الدوا (لربطه بالباركود أول مرة)">
+<button id="bcGo" style="width:100%">دور / اربط الباركود</button>
 <button id="bcCam" style="width:100%">افتح الكاميرا للمسح</button>
 <video id="bcVideo" style="width:100%;display:none;border-radius:14px"></video>
 <div id="bcRes"></div></div>
@@ -506,6 +508,13 @@ document.getElementById("intGo").onclick=()=>extras({kind:"interaction",a:intA.v
 document.getElementById("rGo").onclick=()=>extras({kind:"organ",drug:rDrug.value},"rRes");
 document.getElementById("alGo").onclick=()=>extras({kind:"allergy",allergen:alA.value,drug:alD.value},"alRes");
 document.getElementById("chGo").onclick=()=>extras({kind:"child",drug:chD.value,age:+chAge.value},"chRes");
+document.getElementById("bcGo").onclick=async()=>{
+ const res=document.getElementById("bcRes");
+ const r=await fetch("/api/v1/barcode",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+TOKEN},
+  body:JSON.stringify({code:bcCode.value,drug:bcDrug.value})});
+ const d=await r.json();
+ res.textContent=d.error?("❌ "+d.error):d.saved?("✅ اتربط الباركود بـ "+d.drug):d.found?("💊 الدوا: "+d.drug):d.message;
+};
 document.getElementById("bcCam").onclick=async()=>{
  const v=document.getElementById("bcVideo"),res=document.getElementById("bcRes");
  if(!("BarcodeDetector" in window)){res.textContent="المتصفح ده مش بيدعم مسح الباركود، اكتب الرقم يدوي.";return}
@@ -514,7 +523,7 @@ document.getElementById("bcCam").onclick=async()=>{
  const det=new BarcodeDetector();
  const tick=async()=>{const codes=await det.detect(v).catch(()=>[]);
   if(codes.length){document.getElementById("bcCode").value=codes[0].rawValue;
-   res.textContent="اتمسح: "+codes[0].rawValue+" — دور بالرقم ده في بحث الأدوية.";
+   res.textContent="اتمسح: "+codes[0].rawValue+" — دوس دور/اربط.";document.getElementById("bcGo").click();
    stream.getTracks().forEach(t=>t.stop());v.style.display="none";return}
   requestAnimationFrame(tick)};tick();
 };
