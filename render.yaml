@@ -13,3 +13,13 @@ services:
         generateValue: true
       - key: PYTHON_VERSION
         value: 3.12.3
+      - key: gemini
+        sync: false
+      - key: openaii
+        sync: false
+      - key: BREVO_KEY
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: PHARMA_DB
+        value: /tmp/pharma_vision.sqlite3
