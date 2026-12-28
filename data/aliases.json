@@ -269,7 +269,11 @@
   "reviewed": true,
   "reviewer": "marvin-correction-20261227"
  },
- "kewbalta": "Karbalta",
+ "kewbalta": {
+  "drug": "Karbalta",
+  "reviewed": false,
+  "reviewer": ""
+ },
  "nimimex": {
   "drug": "Neurimax",
   "reviewed": true,
@@ -425,7 +429,19 @@
   "reviewed": true,
   "reviewer": "marvin-correction-20261227"
  },
- "milralex": "Movelex",
- "aynmix": "Arythrex",
- "narihinase": "Norhinose"
+ "milralex": {
+  "drug": "Movelex",
+  "reviewed": false,
+  "reviewer": ""
+ },
+ "aynmix": {
+  "drug": "Arythrex",
+  "reviewed": false,
+  "reviewer": ""
+ },
+ "narihinase": {
+  "drug": "Norhinose",
+  "reviewed": false,
+  "reviewer": ""
+ }
 }
