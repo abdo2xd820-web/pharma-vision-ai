@@ -28,6 +28,11 @@ async function downloadBackup(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(d.backup,null,2)],{type:'application/json'}));
  a.download='pharma-backup.json';a.click();
 }
+async function userAction(em,act){
+ if(act==='delete'&&!confirm('حذف '+em+' نهائيًا؟'))return;
+ const r=await fetch('/api/v1/admin/user-action',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+TOK},body:JSON.stringify({email:em,action:act})});
+ const d=await r.json(); alert(r.ok?'✅ تم':'❌ '+(d.error||r.status)); if(r.ok)load();
+}
 async function load(){
  const r=await fetch('/api/v1/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({email:email.value,password:pass.value})});
@@ -38,8 +43,8 @@ async function load(){
  msg.textContent='';
  const tbl=(title,rows,cols)=>`<div class="card"><h2>${title} (${rows.length})</h2><table>`+
   rows.map(x=>'<tr>'+cols.map(c=>`<td>${esc(x[c])}</td>`).join('')+'</tr>').join('')+'</table></div>';
- out.innerHTML=`<div class="card"><button onclick="downloadBackup()">⬇️ تنزيل نسخة احتياطية من كل الداتا</button></div>`+`<div class="card"><h2>📊 الأرقام</h2>مستخدمين: ${o.counts.users} • دعم مفتوح: ${o.counts.support_open} • أدوية اتعلمها: ${o.counts.learned} • قراءات: ${o.counts.readings}</div>`
- +`<div class="card"><h2>👥 المستخدمين (${o.users.length})</h2><table>`+o.users.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td><button style="width:auto;padding:6px 12px" onclick="resetPw('${esc(u.email)}')">إعادة تعيين الباسورد</button></td></tr>`).join('')+'</table></div>'
+ out.innerHTML=`<div class="card"><button onclick="downloadBackup()">⬇️ تنزيل نسخة احتياطية من كل الداتا</button></div>`+`<div class="card"><h2>📊 الأرقام</h2>👥 مستخدمين: ${o.counts.users} (جديد الأسبوع ده: ${o.counts.users_week||0})<br>📄 قراءات: ${o.counts.readings} (النهاردة: ${o.counts.readings_today||0} • الأسبوع: ${o.counts.readings_week||0})<br>🧠 أدوية اتعلمها: ${o.counts.learned} • 🛟 دعم: ${o.counts.support_open} مفتوح من ${o.counts.support_all||0}</div>`
+ +`<div class="card"><h2>👥 المستخدمين (${o.users.length})</h2><table>`+o.users.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.is_active?'🟢 شغال':'🔴 موقوف'}</td><td><button style="width:auto;padding:6px 12px" onclick="resetPw('${esc(u.email)}')">باسورد</button> <button style="width:auto;padding:6px 12px" onclick="userAction('${esc(u.email)}','toggle')">${u.is_active?'إيقاف':'تشغيل'}</button> <button style="width:auto;padding:6px 12px;background:#e63e3e" onclick="userAction('${esc(u.email)}','delete')">حذف</button></td></tr>`).join('')+'</table></div>'
  +tbl('🔑 أكواد إعادة التعيين (ابعتها لليوزر)',o.reset_codes||[],['email','code'])
  +tbl('🛟 رسائل الدعم',o.support,['subject','message','status','created_at'])
  +tbl('🧠 اللي اتعلمه من الصيادلة',o.learned,['ink','drug','confirmations'])
