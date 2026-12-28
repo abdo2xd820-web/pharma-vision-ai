@@ -268,6 +268,21 @@ class App:
             conn.execute("DELETE FROM reset_codes WHERE email=?", (email,))
         return 200, {"ok": True}
 
+    def admin_backup(self, user) -> tuple[int, dict]:
+        status, _ = self.admin_overview(user)
+        if status != 200:
+            return 403, {"error": "admin only"}
+        with self.db() as conn:
+            tables = [r[0] for r in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+            out = {}
+            for t in tables:
+                cols = [c[1] for c in conn.execute(f"PRAGMA table_info({t})")]
+                keep = [c for c in cols if c not in ("password_hash", "token_hash")]
+                out[t] = [dict(zip(keep, r)) for r in conn.execute(
+                    f"SELECT {','.join(keep)} FROM {t}").fetchall()] if keep else []
+        return 200, {"backup": out}
+
     def support_ticket(self, user, payload: dict) -> tuple[int, dict]:
         subject = str(payload.get("subject", "")).strip()[:120]
         message = str(payload.get("message", "")).strip()[:4000]
@@ -1278,6 +1293,8 @@ def make_handler(app: App):
                 return self._send(401, {"error": "unauthorized"})
             if path == "/api/v1/admin/overview":
                 return self._send(*app.admin_overview(user))
+            if path == "/api/v1/admin/backup":
+                return self._send(*app.admin_backup(user))
             if path == "/api/v1/admin/reset-password":
                 return self._send(*app.admin_reset_password(user, payload))
             if path == "/api/v1/support":
