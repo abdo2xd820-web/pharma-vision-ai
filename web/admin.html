@@ -63,7 +63,7 @@ async function load(){
 <div class="stat"><b>${o.counts.learned}</b><span>🧠 اتعلمها</span></div>
 <div class="stat"><b>${o.counts.support_open}</b><span>🛟 دعم مفتوح</span></div>
 </div></div>`
- +`<div class="card"><h2>👥 المستخدمين (${o.users.length})</h2><table>`+o.users.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.is_active?'🟢 شغال':'🔴 موقوف'}</td><td><button style="width:auto;padding:6px 12px" onclick="resetPw('${esc(u.email)}')">باسورد</button> <button style="width:auto;padding:6px 12px" onclick="userAction('${esc(u.email)}','toggle')">${u.is_active?'إيقاف':'تشغيل'}</button> <button style="width:auto;padding:6px 12px;background:#e63e3e" onclick="userAction('${esc(u.email)}','delete')">حذف</button></td></tr>`).join('')+'</table></div>'
+ +`<div class="card"><h2>👥 المستخدمين (${o.users.length})</h2><table>`+o.users.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.is_active?'🟢 شغال':'🔴 موقوف'}</td><td><button style="width:auto;padding:6px 12px" onclick="resetPw('${esc(u.email)}')">باسورد</button> <button style="width:auto;padding:6px 12px" onclick="userAction('${esc(u.email)}','pro')">💎 اشتراك</button> <button style="width:auto;padding:6px 12px" onclick="userAction('${esc(u.email)}','toggle')">${u.is_active?'إيقاف':'تشغيل'}</button> <button style="width:auto;padding:6px 12px;background:#e63e3e" onclick="userAction('${esc(u.email)}','delete')">حذف</button></td></tr>`).join('')+'</table></div>'
  +tbl('🔑 أكواد إعادة التعيين (ابعتها لليوزر)',o.reset_codes||[],['email','code'])
  +tbl('🛟 رسائل الدعم',o.support,['subject','message','status','created_at'])
  +tbl('🧠 اللي اتعلمه من الصيادلة',o.learned,['ink','drug','confirmations'])
