@@ -230,7 +230,10 @@ class App:
             try:
                 _u.urlopen(req, timeout=15); return True
             except Exception as exc:
-                print("brevo failed:", type(exc).__name__, str(exc)[:120], flush=True)
+                detail = ""
+                try: detail = exc.read().decode()[:200]
+                except Exception: pass
+                print("brevo failed:", type(exc).__name__, str(exc)[:120], detail, flush=True)
                 return False
         user = os.environ.get("SMTP_USER") or os.environ.get("STAMP USER"); pw = (os.environ.get("SMTP_PASS") or os.environ.get("STAMPPASS") or "").replace(" ", "")
         if not user or not pw:
