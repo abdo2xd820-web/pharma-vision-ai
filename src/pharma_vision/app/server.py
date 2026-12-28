@@ -181,6 +181,10 @@ class App:
                     "support_open": count("support_tickets", "WHERE status='open'"),
                     "learned": count("learned_aliases"),
                     "readings": count("reading_log"),
+                    "readings_today": count("reading_log","WHERE date(created_at)=date('now')"),
+                    "readings_week": count("reading_log","WHERE created_at>=datetime('now','-7 days')"),
+                    "users_week": count("users","WHERE created_at>=datetime('now','-7 days')"),
+                    "support_all": count("support_tickets"),
                 }}
 
     def admin_reset_password(self, user, payload: dict) -> tuple[int, dict]:
@@ -266,6 +270,26 @@ class App:
             conn.execute("UPDATE users SET password_hash=? WHERE lower(email)=?",
                          (hash_password(new_pw), email))
             conn.execute("DELETE FROM reset_codes WHERE email=?", (email,))
+        return 200, {"ok": True}
+
+    def admin_user_action(self, user, payload: dict) -> tuple[int, dict]:
+        status, _ = self.admin_overview(user)
+        if status != 200:
+            return 403, {"error": "admin only"}
+        email = str(payload.get("email", "")).strip().lower()
+        action = str(payload.get("action", ""))
+        import os as _os
+        owner = (_os.environ.get("PHARMA_OWNER_EMAIL")
+                 or "marvinmilad820@gmail.com").lower()
+        if email == owner:
+            return 400, {"error": "مينفعش على حساب الأدمن نفسه"}
+        with self.db() as conn:
+            if action == "toggle":
+                conn.execute("UPDATE users SET is_active=1-is_active WHERE lower(email)=?", (email,))
+            elif action == "delete":
+                conn.execute("DELETE FROM users WHERE lower(email)=?", (email,))
+            else:
+                return 400, {"error": "action غير معروف"}
         return 200, {"ok": True}
 
     def admin_backup(self, user) -> tuple[int, dict]:
@@ -1293,6 +1317,8 @@ def make_handler(app: App):
                 return self._send(401, {"error": "unauthorized"})
             if path == "/api/v1/admin/overview":
                 return self._send(*app.admin_overview(user))
+            if path == "/api/v1/admin/user-action":
+                return self._send(*app.admin_user_action(user, payload))
             if path == "/api/v1/admin/backup":
                 return self._send(*app.admin_backup(user))
             if path == "/api/v1/admin/reset-password":
