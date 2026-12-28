@@ -568,4 +568,8 @@ document.getElementById("resetGo").onclick=async()=>{
  const d=await r.json();alert(r.ok?"✅ اتغير الباسورد، ادخل بيه دلوقتي":"❌ "+(d.error||r.status));
 };
 </script>
+<div id="adBar" style="position:fixed;bottom:74px;left:12px;right:12px;z-index:50;background:linear-gradient(135deg,#134e4a,#1e1b4b);border:1px solid rgba(46,230,200,.5);border-radius:16px;padding:12px 40px 12px 14px;color:#e6f4f1;box-shadow:0 14px 34px rgba(0,0,0,.45)">
+<button onclick="document.getElementById('adBar').remove()" style="position:absolute;top:6px;left:8px;width:28px;height:28px;padding:0;border-radius:50%">✕</button>
+<b>💎 اشترك بمبلغ رمزي</b> — قراءات غير محدودة وكل مميزات PHARMA VISION AI. تواصل مع صاحب التطبيق للتفعيل.
+</div>
 </body></html>
