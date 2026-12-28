@@ -28,7 +28,40 @@ def _index():
     return _CACHE
 
 def _norm(s):
-    return re.sub(r"[^a-z0-9\u0600-\u06FF]+", "", (s or "").lower())
+    s = (s or "").lower()
+    for a, b in [("أ","ا"),("إ","ا"),("آ","ا"),("ة","ه"),("ى","ي"),("ؤ","و"),("ئ","ي")]:
+        s = s.replace(a, b)
+    s = re.sub(r"[\u064B-\u0652]", "", s)
+    return re.sub(r"[^a-z0-9\u0600-\u06FF]+", "", s)
+
+# Common Arabic spellings -> English brand/ingredient (index arabic_name
+# coverage is partial, so map the famous ones explicitly).
+AR_ALIASES = {
+ "اوجمنتين":"augmentin","اوغمنتين":"augmentin","بانادول":"panadol",
+ "انتينال":"antinal","كونجستال":"congestal","سيتال":"cetal",
+ "بروفين":"brufen","فولتارين":"voltaren","كاتافلام":"cataflam",
+ "زيثروماكس":"zithromax","ازيثروميسين":"azithromycin",
+ "اموكسيسيلين":"amoxicillin","باراسيتامول":"paracetamol",
+ "ايبوبروفين":"ibuprofen","سيتريزين":"cetirizine","زيرتك":"zyrtec",
+ "كلاريتين":"claritin","لوراتادين":"loratadine","اوميبرازول":"omeprazole",
+ "نيكسيوم":"nexium","كونكور":"concor","لازيكس":"lasix",
+ "جلوكوفاج":"glucophage","ميتفورمين":"metformin","اسبرين":"aspirin",
+ "ديكلوفيناك":"diclofenac","موتيليوم":"motilium","زوفران":"zofran",
+ "فلاجيل":"flagyl","ميترونيدازول":"metronidazole","سيبروفلوكساسين":"ciprofloxacin",
+ "ليفوثيروكسين":"levothyroxine","التروكسين":"eltroxin","فنتولين":"ventolin",
+ "سالبيوتامول":"salbutamol","بريدنيزولون":"prednisolone","ديكساميثازون":"dexamethasone",
+ "سيفترياكسون":"ceftriaxone","كلافوران":"claforan","يوناسين":"unasyn",
+ "هايبيوتيك":"hibiotic","كيورام":"curam","ميجاموكس":"megamox",
+ "تافانيك":"tavanic","ليفوفلوكساسين":"levofloxacin","كلاريثروميسين":"clarithromycin",
+ "كلاسيد":"klacid","دولوكسيتين":"duloxetine","سيمبالتا":"cymbalta",
+ "بريجابالين":"pregabalin","ليريكا":"lyrica","جابابنتين":"gabapentin",
+ "كونفنتين":"conventin","ميلجا":"milga","نيوريماكس":"neurimax",
+ "موفليكس":"movelex","كاربالتا":"karbalta","اريثريكس":"arythrex",
+ "سيليبريكس":"celebrex","سيليكوكسيب":"celecoxib","فاموتيدين":"famotidine",
+ "انتودين":"antodine","مالوكس":"maalox","جافيسكون":"gaviscon",
+ "سميكتا":"smecta","نانازوكسيد":"nanazoxid","دومبيريدون":"domperidone",
+ "اوندانسيترون":"ondansetron","لاكتيولوز":"lactulose","دوفالاك":"duphalac",
+}
 
 def search(q, limit=20, lite=False, _fuzzy=False):
     q = (q or "").strip()
@@ -36,6 +69,8 @@ def search(q, limit=20, lite=False, _fuzzy=False):
         return {"results": []}
     idx = _index()
     nq = _norm(q)
+    if nq in AR_ALIASES:
+        q = AR_ALIASES[nq]; nq = _norm(q)
     global _PRE
     try: pre=_PRE
     except NameError:
@@ -53,7 +88,7 @@ def search(q, limit=20, lite=False, _fuzzy=False):
         if nk == nq or nn == nq: score = 100
         elif nk.startswith(nq) or nn.startswith(nq): score = 80
         elif nq in nk or nq in nn: score = 60
-        elif q in arabic: score = 70
+        elif nq and nq in _norm(arabic): score = 70
         elif any(nq in i for i in ning): score = 40
         elif _fuzzy and len(nq)>=3:
             # Fuzzy: user may not remember all letters / spelling.
