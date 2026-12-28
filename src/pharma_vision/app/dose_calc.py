@@ -42,6 +42,26 @@ DRUGS = {
    "doses_per_day":3,"interval":"مقسمة مع الأكل","max_day_mg":150,"min_age_months":12,
    "note":"حذر مع المعدة والكلى والجفاف"},
 }
+
+DRUGS.update({
+ "cephalexin":{"label":"Cephalexin (سيفالكسين)","per_day_mg_kg":(25,50),"doses_per_day":2,"interval":"مقسمة كل 12 ساعة","max_day_mg":4000,"min_age_months":1,"note":"حذر حساسية البنسلين"},
+ "cefuroxime":{"label":"Cefuroxime (سيفوروكسيم)","per_day_mg_kg":(20,30),"doses_per_day":2,"interval":"مقسمة كل 12 ساعة مع الأكل","max_day_mg":1000,"min_age_months":3,"note":"حذر حساسية البنسلين"},
+ "clarithromycin":{"label":"Clarithromycin (كلاريثروميسين)","per_day_mg_kg":(15,15),"doses_per_day":2,"interval":"مقسمة كل 12 ساعة","max_day_mg":1000,"min_age_months":6,"note":"تفاعلات كثيرة، حذر القلب"},
+ "co-amoxiclav":{"label":"Co-amoxiclav (أموكسيسيلين+كلافولانيك)","per_day_mg_kg":(40,45),"doses_per_day":2,"interval":"مقسمة كل 12 ساعة (حسب تركيبة الأموكسيسيلين)","max_day_mg":1750,"min_age_months":1,"note":"مع الأكل لتقليل اضطراب المعدة"},
+ "nitazoxanide":{"label":"Nitazoxanide (نيتازوكسانيد)","fixed_by_age":[(12,48,100),(48,144,200),(144,999,500)],"interval":"كل 12 ساعة مع الأكل 3 أيام","min_age_months":12,"note":"جرعة ثابتة بالسن"},
+ "albendazole":{"label":"Albendazole (ألبيندازول)","fixed_by_age":[(12,24,200),(24,999,400)],"interval":"جرعة واحدة غالبًا حسب نوع الديدان","min_age_months":12,"note":"مع أكل دهني، بقرار الطبيب"},
+ "mebendazole":{"label":"Mebendazole (ميبيندازول)","fixed_by_age":[(24,999,100)],"interval":"مرتين يوميًا 3 أيام أو 500 مرة واحدة حسب النوع","min_age_months":24,"note":"بقرار الطبيب حسب نوع الديدان"},
+ "levocetirizine":{"label":"Levocetirizine (ليفوسيتريزين)","fixed_by_age":[(72,144,2.5),(144,999,5)],"interval":"مرة مساءً","min_age_months":72,"note":"جرعة ثابتة بالسن"},
+ "fexofenadine":{"label":"Fexofenadine (فيكسوفينادين)","fixed_by_age":[(72,144,30),(144,999,60)],"interval":"مرتين يوميًا","min_age_months":72,"note":"بعيد عن عصير الفواكه"},
+ "dexamethasone":{"label":"Dexamethasone (ديكساميثازون)","per_dose_mg_kg":(0.15,0.6),"interval":"حسب الحالة بقرار الطبيب","max_day_mg_kg":0.6,"max_day_mg":16,"min_age_months":1,"note":"كورتيزون قوي — بقرار الطبيب فقط"},
+ "cetirizine2":{"label":"x","fixed_by_age":[(6,999,5)],"interval":"مرة","min_age_months":6},
+ "trimethoprim":{"label":"Trimethoprim (تريميثوبريم)","per_day_mg_kg":(6,6),"doses_per_day":2,"interval":"مقسمة كل 12 ساعة","max_day_mg":400,"min_age_months":1,"note":"لالتهاب مجرى البول بقرار الطبيب"},
+ "furazolidone":{"label":"Furazolidone (فيورازوليدون)","per_day_mg_kg":(5,5),"doses_per_day":4,"interval":"مقسمة كل 6 ساعات","max_day_mg":400,"min_age_months":1,"note":"حذر أطعمة التيرامين"},
+ "simethicone":{"label":"Simethicone (سيميثيكون)","fixed_by_age":[(0,24,20),(24,144,40),(144,999,80)],"interval":"بعد الأكل وعند النوم","min_age_months":0,"note":"للمغص والغازات"},
+ "lactulose":{"label":"Lactulose (لاكتيولوز)","per_dose_mg_kg":(300,300),"interval":"مرة أو مرتين يوميًا (الجرعة بالمل تقريبًا = الوزن/2)","max_day_mg_kg":600,"max_day_mg":30000,"min_age_months":1,"note":"ملين، تعديل حسب الاستجابة"},
+ "zinc":{"label":"Zinc (زنك)","fixed_by_age":[(0,6,10),(6,999,20)],"interval":"مرة يوميًا 10-14 يوم مع الإسهال","min_age_months":0,"note":"مع محلول الجفاف"},
+})
+DRUGS.pop("cetirizine2",None)
 def calculate(drug, weight_kg, age_months=None, conc_mg_per_ml=None):
     d = DRUGS.get((drug or "").lower())
     if not d:
@@ -109,6 +129,39 @@ ADULTS = {
  "duloxetine": {"label":"Duloxetine (دولوكسيتين)","dose":"30-60 مجم مرة يوميًا بقرار الطبيب","max":"عدم الإيقاف المفاجئ"},
  "pregabalin": {"label":"Pregabalin (بريجابالين)","dose":"يبدأ 75 مجم مرتين يوميًا ويتزود بقرار الطبيب","max":"تقليل الجرعة مع مشاكل الكلى، عدم الإيقاف المفاجئ"},
 }
+
+ADULTS.update({
+ "cephalexin":{"label":"Cephalexin (سيفالكسين)","dose":"500 مجم كل 12 ساعة حسب الحالة","max":"تقليل الجرعة مع الكلى"},
+ "cefuroxime":{"label":"Cefuroxime (سيفوروكسيم)","dose":"250-500 مجم كل 12 ساعة مع الأكل","max":"حسب شدة العدوى"},
+ "clarithromycin":{"label":"Clarithromycin (كلاريثروميسين)","dose":"500 مجم كل 12 ساعة","max":"تفاعلات كثيرة"},
+ "ciprofloxacin":{"label":"Ciprofloxacin (سيبروفلوكساسين)","dose":"500 مجم كل 12 ساعة حسب الحالة","max":"حذر الأوتار والقلب، بعيد عن الحديد/الكالسيوم"},
+ "levofloxacin":{"label":"Levofloxacin (ليفوفلوكساسين)","dose":"500 مجم مرة يوميًا حسب الحالة","max":"حذر الأوتار والقلب"},
+ "co-amoxiclav":{"label":"Co-amoxiclav (أوجمنتين)","dose":"625 مجم كل 8 ساعات أو 1 جم كل 12 ساعة","max":"مع الأكل"},
+ "pantoprazole":{"label":"Pantoprazole (بانتوبرازول)","dose":"40 مجم مرة يوميًا قبل الأكل","max":"لفترة محددة"},
+ "esomeprazole":{"label":"Esomeprazole (إيزوميبرازول)","dose":"20-40 مجم مرة يوميًا قبل الأكل","max":"لفترة محددة"},
+ "losartan":{"label":"Losartan (لوسارتان)","dose":"50 مجم مرة يوميًا، ممكن 100 بقرار الطبيب","max":"متابعة الكلى والبوتاسيوم، ممنوع الحمل"},
+ "lisinopril":{"label":"Lisinopril (ليزينوبريل)","dose":"10 مجم مرة يوميًا ويتزود بقرار الطبيب","max":"ممنوع الحمل، متابعة الكلى"},
+ "bisoprolol":{"label":"Bisoprolol (بيسوبرولول)","dose":"5 مجم مرة يوميًا بقرار الطبيب","max":"عدم الإيقاف المفاجئ، حذر الربو"},
+ "furosemide":{"label":"Furosemide (فيوروسيميد)","dose":"20-40 مجم مرة صباحًا بقرار الطبيب","max":"متابعة الأملاح والكلى"},
+ "hydrochlorothiazide":{"label":"HCTZ (هيدروكلوروثيازيد)","dose":"12.5-25 مجم مرة صباحًا","max":"متابعة الأملاح"},
+ "glimepiride":{"label":"Glimepiride (جليميبيريد)","dose":"1-2 مجم مرة مع الفطار بقرار الطبيب","max":"حذر هبوط السكر"},
+ "sitagliptin":{"label":"Sitagliptin (سيتاجليبتين)","dose":"100 مجم مرة يوميًا","max":"تقليل الجرعة مع الكلى"},
+ "empagliflozin":{"label":"Empagliflozin (إمباجليفلوزين)","dose":"10-25 مجم مرة صباحًا بقرار الطبيب","max":"حذر التهابات مجرى البول والجفاف"},
+ "gabapentin":{"label":"Gabapentin (جابابنتين)","dose":"يبدأ 300 مجم مساءً ويتزود تدريجيًا بقرار الطبيب","max":"تقليل الجرعة مع الكلى"},
+ "tramadol":{"label":"Tramadol (ترامادول)","dose":"50 مجم كل 6-8 ساعات عند الحاجة بقرار الطبيب","max":"الحد الأقصى 400 مجم/يوم، حذر الإدمان والتشنجات"},
+ "levothyroxine":{"label":"Levothyroxine (ليفوثيروكسين)","dose":"حسب التحليل بقرار الطبيب، صباحًا على معدة فاضية","max":"بعيد عن الحديد والكالسيوم 4 ساعات"},
+ "prednisolone":{"label":"Prednisolone (بريدنيزولون)","dose":"حسب الحالة بقرار الطبيب صباحًا","max":"تقليل تدريجي لو طالت المدة"},
+ "dexamethasone":{"label":"Dexamethasone (ديكساميثازون)","dose":"حسب الحالة بقرار الطبيب","max":"كورتيزون قوي"},
+ "salbutamol":{"label":"Salbutamol (سالبيوتامول)","dose":"2-4 مجم كل 6-8 ساعات عند الحاجة","max":"رعشة وسرعة قلب"},
+ "montelukast":{"label":"Montelukast (مونتيلوكاست)","dose":"10 مجم مرة مساءً","max":"حذر تغيرات المزاج"},
+ "levocetirizine":{"label":"Levocetirizine (ليفوسيتريزين)","dose":"5 مجم مرة مساءً","max":"تقليل الجرعة مع الكلى"},
+ "fexofenadine":{"label":"Fexofenadine (فيكسوفينادين)","dose":"120-180 مجم مرة يوميًا","max":"بعيد عن عصير الفواكه"},
+ "nitazoxanide":{"label":"Nitazoxanide (نيتازوكسانيد)","dose":"500 مجم كل 12 ساعة مع الأكل 3 أيام","max":"حسب الحالة"},
+ "albendazole":{"label":"Albendazole (ألبيندازول)","dose":"400 مجم جرعة واحدة غالبًا","max":"حسب نوع الديدان"},
+ "warfarin":{"label":"Warfarin (وارفارين)","dose":"حسب INR بقرار الطبيب فقط","max":"متابعة INR والنزيف"},
+ "clopidogrel":{"label":"Clopidogrel (كلوبيدوجريل)","dose":"75 مجم مرة يوميًا","max":"حذر النزيف"},
+ "rosuvastatin":{"label":"Rosuvastatin (روزوفاستاتين)","dose":"10-20 مجم مرة يوميًا","max":"حذر آلام العضلات"},
+})
 def calculate_adult(drug):
     d=ADULTS.get((drug or "").lower())
     if not d: return {"error":"الدوا ده مش في حاسبة الكبار لسه."}
