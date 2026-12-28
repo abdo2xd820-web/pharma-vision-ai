@@ -489,9 +489,10 @@ function pickDoseDrug(k){
   });
  }
  window.chooseDrug=function(k,name,adult){
+  document.getElementById(adult?"adultDrugRes":"doseDrugRes").innerHTML="";
+  document.getElementById(adult?"adultDrugSearch":"doseDrugSearch").value=name.trim();
   if(!k)return;
   if(adult){document.getElementById("adrug").value=k;
-   document.getElementById("adultDrugSearch").value=name.trim();
    document.getElementById("ago").click();}
   else pickDoseDrug(k);
  };
