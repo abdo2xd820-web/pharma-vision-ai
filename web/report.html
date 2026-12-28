@@ -348,7 +348,7 @@ document.getElementById("doseDrugGo").onclick=async()=>{
   {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
  const d=await r.json();
  if(r.status===401){box.textContent="سجل دخول الأول.";return}
- const known={paracetamol:"paracetamol",ibuprofen:"ibuprofen",amoxicillin:"amoxicillin",cetirizine:"cetirizine"};
+ const known=Object.fromEntries(["paracetamol","ibuprofen","amoxicillin","cetirizine","azithromycin","metronidazole","domperidone","ondansetron","loratadine","prednisolone","salbutamol","diclofenac","cephalexin","cefuroxime","clarithromycin","nitazoxanide","albendazole","mebendazole","levocetirizine","fexofenadine","dexamethasone","trimethoprim","simethicone","lactulose","zinc"].map(k=>[k,k]));
  box.innerHTML=(d.results||[]).slice(0,5).map(x=>{
   const ing=(x.ingredients||[]).join(" ").toLowerCase();
   const k=Object.keys(known).find(k=>ing.includes(k));
@@ -366,7 +366,7 @@ document.getElementById("adultDrugGo").onclick=async()=>{
   {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
  const d=await r.json();
  if(r.status===401){box.textContent="سجل دخول الأول.";return}
- const known=["paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole"];
+ const known=["paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole","azithromycin","metronidazole","diclofenac","loratadine","domperidone","ondansetron","famotidine","metformin","amlodipine","atorvastatin","aspirin","celecoxib","duloxetine","pregabalin","cephalexin","cefuroxime","clarithromycin","ciprofloxacin","levofloxacin","pantoprazole","esomeprazole","losartan","lisinopril","bisoprolol","furosemide","hydrochlorothiazide","glimepiride","sitagliptin","empagliflozin","gabapentin","tramadol","levothyroxine","prednisolone","dexamethasone","salbutamol","montelukast","levocetirizine","fexofenadine","nitazoxanide","albendazole","warfarin","clopidogrel","rosuvastatin"];
  box.innerHTML=(d.results||[]).slice(0,5).map(x=>{
   const ing=(x.ingredients||[]).join(" ").toLowerCase();
   const k=known.find(k=>ing.includes(k));
@@ -475,8 +475,7 @@ function pickDoseDrug(k){
     const r=await fetch("/api/v1/drug-search?lite=1&q="+encodeURIComponent(q),
      {headers:{Authorization:"Bearer "+(localStorage.getItem("tok")||"")}});
     const d=await r.json();
-    const known=adult?["paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole"]
-                     :["paracetamol","ibuprofen","amoxicillin","cetirizine"];
+    const known=adult?["paracetamol","ibuprofen","amoxicillin","cetirizine","omeprazole","azithromycin","metronidazole","diclofenac","loratadine","domperidone","ondansetron","famotidine","metformin","amlodipine","atorvastatin","aspirin","celecoxib","duloxetine","pregabalin","cephalexin","cefuroxime","clarithromycin","ciprofloxacin","levofloxacin","pantoprazole","esomeprazole","losartan","lisinopril","bisoprolol","furosemide","hydrochlorothiazide","glimepiride","sitagliptin","empagliflozin","gabapentin","tramadol","levothyroxine","prednisolone","dexamethasone","salbutamol","montelukast","levocetirizine","fexofenadine","nitazoxanide","albendazole","warfarin","clopidogrel","rosuvastatin"]:["paracetamol","ibuprofen","amoxicillin","cetirizine","azithromycin","metronidazole","domperidone","ondansetron","loratadine","prednisolone","salbutamol","diclofenac","cephalexin","cefuroxime","clarithromycin","nitazoxanide","albendazole","mebendazole","levocetirizine","fexofenadine","dexamethasone","trimethoprim","simethicone","lactulose","zinc"];
     res.innerHTML=(d.results||[]).slice(0,6).map(x=>{
      const ing=(x.ingredients||[]).join(" ").toLowerCase();
      const k=known.find(k=>ing.includes(k));
