@@ -1,13 +1,24 @@
 <!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>لوحة صاحب التطبيق</title>
-<style>body{background:#0b1220;color:#e6f4f1;font-family:sans-serif;margin:0;padding:20px}
-.card{background:#131436;border:1px solid #1e3a3a;border-radius:16px;padding:16px;margin:14px 0}
-h2{color:#2ee6c8}table{width:100%;border-collapse:collapse;font-size:14px}
-td,th{border-bottom:1px solid #223;padding:8px;text-align:right}
-input,button{padding:12px;border-radius:12px;border:1px solid #2ee6c8;background:#0f2a2e;color:#fff;width:100%;margin:6px 0;box-sizing:border-box}
-button{background:#2ee6c8;color:#0b1220;font-weight:bold;cursor:pointer}</style></head><body>
-<h2>👑 لوحة صاحب التطبيق — PHARMA VISION AI</h2>
+<style>
+*{box-sizing:border-box}
+body{background:radial-gradient(900px 500px at 85% -10%,#134e4a 0,transparent 60%),radial-gradient(700px 450px at 0 110%,#1e1b4b 0,transparent 55%),#070b16;color:#e6f4f1;font-family:'Segoe UI',Tahoma,sans-serif;margin:0;padding:22px;min-height:100vh}
+h1{font-size:26px;margin:6px 0 2px;background:linear-gradient(90deg,#2ee6c8,#7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#94a3b8;margin-bottom:16px}
+.card{background:rgba(255,255,255,.045);border:1px solid rgba(46,230,200,.22);border-radius:20px;padding:18px;margin:14px 0;backdrop-filter:blur(10px);box-shadow:0 18px 40px rgba(0,0,0,.35)}
+h2{color:#2ee6c8;margin:0 0 10px;font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td,th{border-bottom:1px solid rgba(255,255,255,.08);padding:9px 6px;text-align:right;word-break:break-word}
+input,button{padding:13px;border-radius:14px;border:1px solid rgba(46,230,200,.5);background:rgba(15,42,46,.7);color:#fff;width:100%;margin:6px 0}
+button{background:linear-gradient(135deg,#2ee6c8,#0ea5a4);color:#06231f;font-weight:800;cursor:pointer;border:0;transition:.2s}
+button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat{background:rgba(46,230,200,.07);border:1px solid rgba(46,230,200,.2);border-radius:16px;padding:14px;text-align:center}
+.stat b{display:block;font-size:26px;color:#2ee6c8}
+.stat span{color:#94a3b8;font-size:13px}
+</style></head><body>
+<h1>👑 لوحة صاحب التطبيق</h1><div class="sub">PHARMA VISION AI — تحكم كامل في المستخدمين والداتا</div>
 <div class="card"><input id="email" type="email" placeholder="إيميل الأدمن">
 <input id="pass" type="password" placeholder="كلمة السر">
 <button onclick="load()">دخول وعرض البيانات</button><div id="msg"></div></div>
@@ -43,7 +54,15 @@ async function load(){
  msg.textContent='';
  const tbl=(title,rows,cols)=>`<div class="card"><h2>${title} (${rows.length})</h2><table>`+
   rows.map(x=>'<tr>'+cols.map(c=>`<td>${esc(x[c])}</td>`).join('')+'</tr>').join('')+'</table></div>';
- out.innerHTML=`<div class="card"><button onclick="downloadBackup()">⬇️ تنزيل نسخة احتياطية من كل الداتا</button></div>`+`<div class="card"><h2>📊 الأرقام</h2>👥 مستخدمين: ${o.counts.users} (جديد الأسبوع ده: ${o.counts.users_week||0})<br>📄 قراءات: ${o.counts.readings} (النهاردة: ${o.counts.readings_today||0} • الأسبوع: ${o.counts.readings_week||0})<br>🧠 أدوية اتعلمها: ${o.counts.learned} • 🛟 دعم: ${o.counts.support_open} مفتوح من ${o.counts.support_all||0}</div>`
+ out.innerHTML=`<div class="card"><button onclick="downloadBackup()">⬇️ تنزيل نسخة احتياطية من كل الداتا</button></div>`+`<div class="card"><h2>📊 الأرقام</h2><div class="stats">
+<div class="stat"><b>${o.counts.users}</b><span>👥 مستخدمين</span></div>
+<div class="stat"><b>${o.counts.users_week||0}</b><span>جديد الأسبوع</span></div>
+<div class="stat"><b>${o.counts.readings}</b><span>📄 قراءات</span></div>
+<div class="stat"><b>${o.counts.readings_today||0}</b><span>قراءات النهاردة</span></div>
+<div class="stat"><b>${o.counts.readings_week||0}</b><span>قراءات الأسبوع</span></div>
+<div class="stat"><b>${o.counts.learned}</b><span>🧠 اتعلمها</span></div>
+<div class="stat"><b>${o.counts.support_open}</b><span>🛟 دعم مفتوح</span></div>
+</div></div>`
  +`<div class="card"><h2>👥 المستخدمين (${o.users.length})</h2><table>`+o.users.map(u=>`<tr><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td>${u.is_active?'🟢 شغال':'🔴 موقوف'}</td><td><button style="width:auto;padding:6px 12px" onclick="resetPw('${esc(u.email)}')">باسورد</button> <button style="width:auto;padding:6px 12px" onclick="userAction('${esc(u.email)}','toggle')">${u.is_active?'إيقاف':'تشغيل'}</button> <button style="width:auto;padding:6px 12px;background:#e63e3e" onclick="userAction('${esc(u.email)}','delete')">حذف</button></td></tr>`).join('')+'</table></div>'
  +tbl('🔑 أكواد إعادة التعيين (ابعتها لليوزر)',o.reset_codes||[],['email','code'])
  +tbl('🛟 رسائل الدعم',o.support,['subject','message','status','created_at'])
